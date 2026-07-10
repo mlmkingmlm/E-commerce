@@ -36,6 +36,12 @@ const checkoutSchema = new mongoose.Schema(
                     type: Number,
                     required: true
                 },
+                color: {
+                    type: String
+                },
+                size: {
+                    type: String
+                },
 
                 total: {
                     type: Number,
@@ -90,4 +96,4 @@ const checkoutSchema = new mongoose.Schema(
     }
 );
 
-export default mongoose.model("Checkout",checkoutSchema);
+export default mongoose.model("Checkout", checkoutSchema);

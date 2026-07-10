@@ -17,7 +17,7 @@ const initialState = {
     data: [],
     loading: false,
     error: null,
-    success: false,
+    success: null,
     message: ""
 }
 
@@ -26,6 +26,7 @@ export function wishlistReducer(
     state = initialState,
     action
 ) {
+
 
     switch (action.type) {
 
@@ -103,6 +104,15 @@ export function wishlistReducer(
             return {
                 ...state,
                 error: action.message
+            }
+
+        case "RESET_WISHLIST_STATUS":
+
+            return {
+                ...state,
+                success: null,
+                error: null,
+                message: ""
             }
 
 

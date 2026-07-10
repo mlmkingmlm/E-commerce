@@ -55,7 +55,6 @@ function AdminBrandCreatePage() {
     async function postData(e) {
         e.preventDefault()
         let error = Object.values(errorMessage).find((x) => x !== "")
-        console.log(error)
         if (error)
             setShow(true)
         else {

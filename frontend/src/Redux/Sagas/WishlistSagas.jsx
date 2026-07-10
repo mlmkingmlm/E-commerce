@@ -29,6 +29,7 @@ import {
 
 // CREATE
 export function* createSaga(action) {
+    console.log("create saga")
     try {
 
         let response = yield call(
@@ -41,7 +42,7 @@ export function* createSaga(action) {
 
             yield put({
                 type: CREATE_WISHLIST_RED,
-                payload: response.wishlist,
+                payload: response.item,
                 message: response.message
             });
 
@@ -70,6 +71,8 @@ export function* createSaga(action) {
 
 // GET
 export function* getSaga() {
+        console.log("get saga")
+
 
     try {
 

@@ -1,0 +1,226 @@
+/* ===============================
+   PRODUCT CARD
+================================== */
+
+.product-card{
+    transition: all .35s ease;
+    cursor: pointer;
+    background: #fff;
+}
+
+.product-card:hover{
+    transform: translateY(-10px);
+    box-shadow: 0 20px 45px rgba(0,0,0,.18)!important;
+}
+
+
+/* ===============================
+   IMAGE
+================================== */
+
+.product-image{
+    width:100%;
+    object-fit:cover;
+    transition:.5s;
+}
+
+.product-card:hover .product-image{
+    transform:scale(1.08);
+}
+
+
+/* ===============================
+   OVERLAY
+================================== */
+
+.product-overlay{
+
+    background:linear-gradient(
+        to top,
+        rgba(0,0,0,.65),
+        transparent
+    );
+
+    opacity:0;
+
+    transition:.35s;
+
+    transform:translateY(30px);
+}
+
+.product-card:hover .product-overlay{
+
+    opacity:1;
+
+    transform:translateY(0);
+
+}
+
+
+/* ===============================
+   ICON BUTTONS
+================================== */
+
+.product-overlay .btn{
+
+    width:45px;
+
+    height:45px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    transition:.3s;
+}
+
+.product-overlay .btn:hover{
+
+    background:#000;
+
+    color:#fff;
+
+    transform:translateY(-4px);
+
+}
+
+.wishlist-btn{
+
+transition:.3s;
+
+}
+
+.wishlist-btn:hover{
+
+transform:scale(1.25) rotate(-15deg);
+
+}
+
+
+/* ===============================
+   BADGE
+================================== */
+
+.badge{
+
+    font-size:12px;
+
+    letter-spacing:.5px;
+
+}
+
+
+/* ===============================
+   ADD TO CART BUTTON
+================================== */
+
+.product-card .btn-dark{
+
+    transition:.35s;
+
+}
+
+.product-card .btn-dark:hover{
+
+    transform:translateY(-3px);
+
+}
+
+
+/* ===============================
+   CARD TITLE
+================================== */
+
+.product-card h6{
+
+    transition:.3s;
+
+}
+
+.product-card:hover h6{
+
+    color:#0d6efd;
+
+}
+
+
+/* ===============================
+   SWIPER
+================================== */
+
+.swiper{
+
+    padding-bottom:45px;
+
+}
+
+.swiper-button-next,
+.swiper-button-prev{
+
+    color:#000;
+
+    background:#fff;
+
+    width:45px;
+
+    height:45px;
+
+    border-radius:50%;
+
+    box-shadow:0 5px 20px rgba(0,0,0,.15);
+
+}
+
+.swiper-button-next:after,
+.swiper-button-prev:after{
+
+    font-size:18px;
+
+    font-weight:bold;
+
+}
+
+.swiper-pagination-bullet{
+
+    background:#000;
+
+}
+
+.swiper-pagination-bullet-active{
+
+    width:24px;
+
+    border-radius:20px;
+
+}
+
+
+/* ===============================
+   MOBILE
+================================== */
+
+@media(max-width:768px){
+
+.product-card{
+
+border-radius:18px!important;
+
+}
+
+.product-image{
+
+height:220px!important;
+
+}
+
+.product-overlay .btn{
+
+width:40px;
+
+height:40px;
+
+}
+
+}

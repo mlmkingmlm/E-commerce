@@ -1,7 +1,7 @@
 import { CREATE_FAQ, DELETE_FAQ, GET_FAQ, UPDATE_FAQ } from "../Constants";
 
 export function createFaq(data){
-    console.log(data)
+    
     return{
         type:CREATE_FAQ,
         payload:data

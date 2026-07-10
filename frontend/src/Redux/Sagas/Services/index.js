@@ -1,5 +1,4 @@
 export async function createRecord(collection, payload) {
-    console.log("API PAYLOAD:", payload)
 
     try {
         const isFormData = payload instanceof FormData;
@@ -109,8 +108,7 @@ export async function getRecord(collection) {
         }
 
         const data = await response.json(); // ✅ only once
-        console.log(data)
-        console.log(data.resultObj); // ✅ log data (not response)
+        
 
         return data.resultObj; // ✅ return same
 
@@ -121,11 +119,8 @@ export async function getRecord(collection) {
 
 export async function updateRecord(collection, payload, id) {
     try {
-        console.log(payload)
-        console.log(id)
         const isFormData = payload instanceof FormData;
 
-        console.log(isFormData)
 
         const response = await fetch(
             `http://localhost:8000/api/${collection}/${id}`,
@@ -150,7 +145,6 @@ export async function updateRecord(collection, payload, id) {
 }
 
 export async function deleteRecord(collection, payload) {
-    console.log(collection, payload)
     try {
         var response = await fetch(`http://localhost:8000/api/${collection}/${payload}`, {
             headers: {

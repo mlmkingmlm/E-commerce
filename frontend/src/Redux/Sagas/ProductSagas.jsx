@@ -37,13 +37,11 @@ export function* updateSaga(action) {
     try {
         let response = yield updateRecord("product", action.payload, action.id);
         if (response.success) {
-            console.log("fsds")
             yield put({
                 type: UPDATE_PRODUCT_RED,
                 payload: response.data,
                 message: response.message
             });
-            console.log("pappu")
         }
         else {
             yield put({
@@ -64,13 +62,11 @@ export function* deleteSaga(action) {
     try {
         let response = yield call(deleteRecord, "product", action.payload.id);
         if (response.success) {
-            console.log("success")
             yield put({
                 type: DELETE_PRODUCT_RED,
                 id: action.payload.id,
                 message: response.message || "Deleted SuccessFully"
             });
-            console.log("success2")
         }
         else {
             yield put({

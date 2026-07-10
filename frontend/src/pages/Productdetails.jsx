@@ -18,6 +18,7 @@ import "../../public/swiper/style.css"
 // import required modules
 import { EffectCards } from 'swiper/modules';
 import { color } from 'framer-motion';
+import { toast } from 'react-toastify';
 
 function Productdetails() {
   let { data: ProductStateData } = useSelector(state => state.ProductStateData);
@@ -55,13 +56,41 @@ function Productdetails() {
   }
 
   function addtocart() {
-    dispatch(createCart({
-      productId: id,
-      size: input.size,
-      color: input.color,
-      quantity: input.qty
-    }))
-    navigate("/cart")
+
+    // Multiple colors hone par color select karna mandatory
+    if (data?.color?.length > 1 && !input.color) {
+      toast.error("Please Selecr a color")
+      return;
+    }
+
+    // Agar sirf ek color hai to auto select
+    const selectedColor =
+      data?.color?.length === 1
+        ? data.color[0]
+        : input.color;
+
+    // Multiple sizes hone par size select karna mandatory
+    if (data?.size?.length > 1 && !input.size) {
+      toast.error("Please Select a Size")
+      return;
+    }
+
+    // Agar sirf ek size hai to auto select
+    const selectedSize =
+      data?.size?.length === 1
+        ? data.size[0]
+        : input.size;
+
+    dispatch(
+      createCart({
+        productId: id,
+        color: selectedColor,
+        size: selectedSize,
+        quantity: input.qty
+      })
+    );
+
+    navigate("/cart");
   }
 
   function addtowishlist() {

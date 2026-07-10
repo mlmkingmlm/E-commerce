@@ -5,10 +5,8 @@ import { act } from "react";
 
 
 export function* createSaga(action) {
-    console.log(action.payload)
     try {
         let response = yield call(createRecord, "subcategory", action.payload);
-        console.log(response)
 
         if (response.success) {
             yield put({
@@ -96,7 +94,6 @@ export function* deleteSaga(action) {
 }
 
 export function* SubcategorySagas() {
-    console.log("subcategory")
     yield takeEvery(CREATE_SUBCATEGORY, createSaga)
     yield takeEvery(GET_SUBCATEGORY, getSaga)
     yield takeEvery(UPDATE_SUBCATEGORY, updateSaga)

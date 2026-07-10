@@ -11,7 +11,6 @@ function Wishlist() {
   let { data: WishlistStateData } = useSelector(
     state => state.WishlistStateData
   )
-  console.log(WishlistStateData)
   let dispatch = useDispatch();
 
   function movetocart(item) {

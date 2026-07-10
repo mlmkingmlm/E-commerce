@@ -5,7 +5,6 @@ import { GET_USERS_RED, UPDATE_USERS_RED, UPDATE_USERS_FAIL, GET_USERS, UPDATE_U
 
 export function* getSaga(action) {
     try {
-        console.log("data1");
 
         let response = yield call(getRecord, "user");
 
@@ -45,7 +44,6 @@ export function* updateSaga(action) {
 }
 
 export function* UsersSagas() {
-    console.log("dsts0")
     yield takeEvery(GET_USERS, getSaga)
     yield takeEvery(UPDATE_USERS, updateSaga)
 }

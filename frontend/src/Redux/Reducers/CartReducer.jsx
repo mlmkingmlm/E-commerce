@@ -14,7 +14,6 @@ const initialState = {
 }
 
 export function cartReducer(state = initialState, action) {
-    console.log(action.type)
 
     switch (action.type) {
 
@@ -25,7 +24,6 @@ export function cartReducer(state = initialState, action) {
             }
 
         case GET_CART_RED:
-            console.log(action.payload)
             return {
                 ...state,
                 data: action.payload

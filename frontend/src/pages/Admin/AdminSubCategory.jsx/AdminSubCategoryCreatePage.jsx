@@ -66,7 +66,6 @@ function AdminSubCategoryCreatePage() {
             );
 
             if (item) {
-                console.log("same");
 
                 setErrorMessage((old) => ({
                     ...old,
@@ -97,7 +96,6 @@ function AdminSubCategoryCreatePage() {
         dispatch(getMaincategory())
     }, [])
 
-    console.log(success, error)
 
     useEffect(() => {
         if (success) {

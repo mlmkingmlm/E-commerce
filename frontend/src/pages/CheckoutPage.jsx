@@ -8,6 +8,7 @@ import { updateProduct, getProduct } from '../Redux/ActionCreators/ProductAction
 import { deleteCart } from '../Redux/ActionCreators/CartActionCreator';
 import { getAddress } from "../Redux/ActionCreators/AddressActionCreator"
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 export default function CheckoutPage() {
     let [cart, setCart] = useState([])
@@ -39,6 +40,10 @@ export default function CheckoutPage() {
     }
 
     function placeOrder() {
+        if (!selectAddress._id) {
+            toast.error("Please select an address");
+            return;
+        }
         let item = {
             user: localStorage.getItem("userid"),
             address: selectAddress._id,
@@ -49,6 +54,8 @@ export default function CheckoutPage() {
             products: CartStateData.map(item => ({
                 product: item.product._id,
                 name: item.product.name,
+                color: item.color,
+                size: item.size,
                 price: item.product.finalPrice,
                 qty: item.quantity,
                 total: item.product.finalPrice * item.quantity
@@ -106,7 +113,7 @@ export default function CheckoutPage() {
                             <div className="col-12 col-lg-6 col-xl-6">
                                 <h6 className="fw-bold mb-3 py-2 px-3 bg-light">Please Carefully Select Address</h6>
                                 {AddressStateData.length ? AddressStateData.map(add => {
-                                    return <div className="card rounded-0 mb-3" key={add._id}>
+                                    return <div className="card rounded-0 mb-3" key={add._id} onClick={() => setSelectAddress(add)}>
                                         <div className="card-body">
                                             <div className="d-flex flex-column flex-xl-row gap-3">
                                                 <div className="address-info form-check flex-grow-1">
@@ -116,7 +123,7 @@ export default function CheckoutPage() {
                                                         name="flexRadioDefault"
                                                         id={add._id}
                                                         checked={selectAddress._id === add._id}
-                                                        onChange={() => { setSelectAddress(add) }}
+                                                        // onChange={() => { setSelectAddress(add) }}
                                                     />
                                                     <label
                                                         className="form-check-label"

@@ -13,37 +13,43 @@ import 'swiper/css/pagination';
 import { Autoplay, FreeMode, Pagination } from 'swiper/modules';
 import { Link } from 'react-router-dom';
 
-function Offer() {
-  function getSlidesPerView() {
-    if (window.innerWidth < 560)
-      return 2
-    else if (window.innerWidth < 768)
-      return 3
-    else
-      return 4
-  }
-  let [slidesPerView, setSlidesPerView] = useState(getSlidesPerView())
+import "../../public/assets/css/Offer.css"
 
-  let options = {
-    slidesPerView: slidesPerView,
-    spaceBetween: 30,
-    freeMode: true,
+function Offer() {
+  let [slidesPerView, setSlidesPerView] = useState()
+
+  const options = {
+    slidesPerView,
+    spaceBetween: 25,
     loop: true,
+
     autoplay: {
       delay: 2500,
-      disableOnInteraction: false,
+      disableOnInteraction: false
     },
 
-    modules: [FreeMode, Pagination, Autoplay],
-    className: "mySwiper",
+    speed: 900,
 
+    breakpoints: {
+      0: {
+        slidesPerView: 1
+      },
+      576: {
+        slidesPerView: 2
+      },
+      768: {
+        slidesPerView: 3
+      },
+      992: {
+        slidesPerView: 4
+      }
+    },
+
+    modules: [Autoplay]
   }
 
-  window.addEventListener("resize", () => {
-    setSlidesPerView(getSlidesPerView())
-  })
 
-  let {data:FeatureStateData} = useSelector(state => state.FeatureStateData);
+  let { data: FeatureStateData } = useSelector(state => state.FeatureStateData);
   let dispatch = useDispatch();
 
   useEffect(() => {
@@ -60,19 +66,49 @@ function Offer() {
         </div>
         <Swiper {...options}>
           {(FeatureStateData || []).filter(x => x.active).map(item => {
-            return <SwiperSlide key={item.id} ><div className="col d-flex" style={{ height: 250 }}>
-              <div className="card depth border-0 rounded-0 border-bottom border-primary border-3 w-100">
-                <div className="card-body text-center">
-                  <div className="h1 fw-bold my-2 text-primary">
-                    <i className={item.icon}></i>
-                  </div>
-                  <h5 className="fw-bold">{item.name}</h5>
-                  <p className="mb-0">
-                    {item.description}
-                  </p>
-                </div>
+            return <SwiperSlide key={item.id}>
+              <div className="offer-card">
+                {
+                  item.name === "Free Delivery" ? (
+                    <div className="delivery-animation">
+
+                      <div className="cloud cloud1"></div>
+                      <div className="cloud cloud2"></div>
+
+                      <div className="truck-wrapper">
+
+                        <i className="fa-regular fa-truck truck"></i>
+
+                        <div className="smoke smoke1"></div>
+                        <div className="smoke smoke2"></div>
+
+                      </div>
+
+                      <div className="road">
+
+                        <span></span>
+                        <span></span>
+                        <span></span>
+
+                      </div>
+
+                    </div>
+                  ) : (
+                    <div className="offer-icon">
+                      <i className={item.icon}></i>
+                    </div>
+                  )
+                }
+
+                <h4>{item.name}</h4>
+
+                <p>{item.description}</p>
+
+                <Link className="offer-btn">
+                  Learn More
+                  <i className="fa-solid fa-arrow-right ms-2"></i>
+                </Link>
               </div>
-            </div>
             </SwiperSlide>
 
           })}

@@ -145,14 +145,12 @@ function AdminProductCreatePage() {
 
     // ✅ SUCCESS / ERROR MODAL
     useEffect(() => {
-        console.log(success, error)
         if (success) {
             setLoading(false)
             setModalType("success")
             setModal(true)
         }
         if (error) {
-            console.log("error")
             setLoading(false)
             setModalType("error")
             setModal(true)

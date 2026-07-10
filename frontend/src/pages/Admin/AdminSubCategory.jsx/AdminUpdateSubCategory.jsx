@@ -85,7 +85,6 @@ function AdminUpdateSubCategory() {
             }
 
             setLoading(true)
-            console.log(id)
             dispatch(updateSubcategory({ data: updateData, id }))
         }
     }
@@ -104,7 +103,6 @@ function AdminUpdateSubCategory() {
     useEffect(() => {
         if (SubcategoryStateData.length) {
             let item = SubcategoryStateData.find(x => x._id === id)
-            console.log(item)
 
             if (item) {
                 setData({

@@ -30,7 +30,6 @@ export function* createSaga(action) {
     }
 }
 
-console.log("getRecord:", getRecord);
 
 export function* getSaga(action) {
     let response = yield call(getRecord, "maincategory");
@@ -63,10 +62,8 @@ export function* updateSaga(action) {
 }
 
 export function* deleteSaga(action) {
-    console.log(action.payload.id)
     try {
         const response = yield call(deleteRecord, "maincategory", action.payload.id);
-        console.log(response)
 
         yield put({
             type: "DELETE_MAINCATEGORY_SUCCESS",

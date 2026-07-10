@@ -17,6 +17,7 @@ function Orders() {
 
   const dispatch = useDispatch();
   const { data: CheckoutStateData } = useSelector(state => state.CheckoutStateData);
+
   const notify = (msg) => toast(msg);
 
   // 1️⃣ Fetch checkout data on mount
@@ -141,18 +142,18 @@ function Orders() {
                 </div>
 
                 {/* orders mapping */}
-                {CheckoutStateData.length > 0 ? (
+                {(CheckoutStateData || []).length > 0 ? (
                   CheckoutStateData.map((order) => (
                     <div className="card rounded-0 mb-3" key={order.id}>
                       <div className="card-body">
                         <div className="d-flex flex-column flex-xl-row gap-3">
                           {/* product info */}
                           <div className="img-div w-100">
-                            {order.product.map((prod) => (
-                              <div key={prod.id} className="img-div2 d-flex gap-3 mb-2">
+                            {order.products.map((prod) => (
+                              <div key={prod._id} className="img-div2 d-flex gap-3 mb-2">
                                 <div className="product-img">
                                   <img
-                                    src={`${import.meta.env.VITE_SITE_IMG_SERVER}/${prod.pic}`}
+                                    src={prod.product?.pic?.[0] || "/images/no-image.png"}
                                     width={120}
                                     height={100}
                                     alt={prod.name}
@@ -161,7 +162,7 @@ function Orders() {
                                 <div className="product-info flex-grow-1">
                                   <h5 className="fw-bold mb-1">{prod.name}</h5>
                                   <p className="mb-0">
-                                    {prod.brand} - {prod.color}
+                                    {prod.product.brand} - {prod.color}
                                   </p>
                                   <div className="mt-3 hstack gap-2 d-flex flex-column flex-md-row">
                                     <section className='d-flex gap-2 w-100'>

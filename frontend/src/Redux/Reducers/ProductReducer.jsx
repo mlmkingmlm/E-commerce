@@ -33,7 +33,6 @@ export function productReducer(state = initialState, action) {
             };
 
         case CREATE_PRODUCT_FAIL:
-            console.log("create fail")
             return {
                 ...state,
                 loading: false,

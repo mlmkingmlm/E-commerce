@@ -23,7 +23,7 @@ export function updateMaincategory({data,id}){
 }
 
 export function deleteMaincategory(data){
-    console.log(data)
+    
     return{
         type:DELETE_MAINCATEGORY,
         payload:data

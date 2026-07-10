@@ -35,12 +35,10 @@ function AdminFeatureHome() {
             setModalType("error")
             setModal(true)
             dispatch({ type: RESET_FEATURE_STATUS })
-            console.log("error")
         }
 
         if (success) {
             dispatch({ type: RESET_FEATURE_STATUS })
-            console.log("success")
         }
     }, [success, error])
 

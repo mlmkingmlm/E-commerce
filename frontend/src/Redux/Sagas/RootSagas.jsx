@@ -14,7 +14,6 @@ import { WishlistSagas } from "./WishlistSagas";
 import { AddressSagas } from "./AddressSagas";
 
 export default function* RootSagas(){
-    console.log("wishlist")
     yield all([
         MaincategorySagas(),
         SubcategorySagas(),

@@ -53,7 +53,6 @@ function AdminFaqCreatePage() {
     async function postData(e) {
         e.preventDefault()
         let error = Object.values(errorMessage).find((x) => x !== "")
-        console.log(error)
         if (error)
             setShow(true)
         else {
@@ -68,7 +67,7 @@ function AdminFaqCreatePage() {
                 setShow(true)
                 return
             }
-            console.log(data)
+            
             dispatch(createFaq({ ...data }))
         }
     }

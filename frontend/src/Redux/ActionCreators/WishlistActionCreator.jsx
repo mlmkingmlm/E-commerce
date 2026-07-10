@@ -1,7 +1,6 @@
 import { CREATE_WISHLIST, DELETE_WISHLIST, GET_WISHLIST, UPDATE_WISHLIST } from "../Constants";
 
 export function createWishlist(data) {
-    console.log(data)
     return {
         type: CREATE_WISHLIST,
         payload: data

@@ -7,13 +7,11 @@ export function* createSaga(action) {
     try {
         let response = yield call(createRecord, "brand", action.payload);
         if (response.success) {
-            console.log("success")
             yield put({
                 type: CREATE_BRAND_RED,
                 payload: response.brand,
                 message: response.message
             });
-            console.log("success2")
         }
         else {
             yield put({
@@ -23,7 +21,6 @@ export function* createSaga(action) {
         }
     }
     catch (error) {
-        console.log("failed", error)
         yield put({
             type: CREATE_BRAND_FAIL,
             error: error

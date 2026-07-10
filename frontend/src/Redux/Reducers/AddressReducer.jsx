@@ -10,7 +10,6 @@ const initialState = {
 }
 
 export function addressReducer(state = initialState, action) {
-    console.log(action)
     switch (action.type) {
         case CREATE_ADDRESS_RED:
             return {

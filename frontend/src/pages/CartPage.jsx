@@ -45,7 +45,6 @@ function CartPage() {
   }
 
   function updateRecord(option, id) {
-    console.log(option, id)
     let item = CartStateData.find(x => x._id === id)
     let itemQty = item.quantity;
     if (option === "DEC" && itemQty === 1)

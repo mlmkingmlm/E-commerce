@@ -10,7 +10,6 @@ const initialState = {
 }
 
 export function brandReducer(state = initialState, action) {
-    console.log(action.payload)
     switch (action.type) {
         case CREATE_BRAND_RED:
             return {

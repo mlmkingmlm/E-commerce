@@ -75,7 +75,7 @@ function Signup() {
         })
       })
       let data = await response.json()
-      console.log(data)
+      
       if (data.message === "User already exists") {
         toast.warning("User already exists");
       }

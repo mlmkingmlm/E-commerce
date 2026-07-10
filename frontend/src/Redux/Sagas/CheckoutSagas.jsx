@@ -18,7 +18,7 @@ export function* createSaga(action) {
 export function* getSaga(action) {
     try {
         let response = yield call(getRecord, "checkout");
-        yield put({ type: GET_CHECKOUT_RED, payload: response.resultObj });
+            yield put({ type: GET_CHECKOUT_RED, payload: response });
     }
     catch (error) {
         yield put({ type: GET_CHECKOUT_FAIL, payload: error.message })

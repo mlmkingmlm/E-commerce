@@ -63,7 +63,6 @@ export function* getSaga() {
 
 // ✅ UPDATE
 export function* updateSaga(action) {
-    console.log(action)
     try {
         const response = yield call(updateRecord, "faq", action.payload, action.id);
 

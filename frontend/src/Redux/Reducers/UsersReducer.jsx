@@ -10,7 +10,6 @@ const initialState = {
 }
 
 export function userReducer(state = initialState, action) {
-    console.log(action.payload)
     switch (action.type) {
         case GET_USERS_RED:
             return {

@@ -11,7 +11,6 @@ export function* createSaga(action) {
 export function* getSaga(action) {
     try {
         let response = yield call(getRecord, "cart");
-        console.log(response)
         yield put({ type: GET_CART_RED, payload: response })
     }
     catch (error) {
@@ -22,7 +21,6 @@ export function* getSaga(action) {
 export function* updateSaga(action) {
     try {
         let responce = yield call(updateRecord, "cart", action.payload, action.id);
-        console.log(responce)
         yield put({ type: UPDATE_CART_RED, payload: responce })
     }
     catch (error) {

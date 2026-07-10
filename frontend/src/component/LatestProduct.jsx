@@ -3,7 +3,6 @@ import React, { useState } from 'react'
 import ProductCard from './ProductCard';
 
 function LatestProduct({ category, data }) {
-  console.log(category, data)
   let [selectedCategory, setSelectedCategory] = useState("All")
   return (
     <section className="product-tab-section section-padding bg-light">
