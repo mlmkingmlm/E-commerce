@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -13,6 +13,7 @@ import { createWishlist, getWishlist } from "../Redux/ActionCreators/WishlistAct
 
 import "../../public/assets/css/ProductsSlider.css"
 import { toast } from "react-toastify";
+import { isUserLoggedIn } from "../utils/auth";
 
 function ProductsSlider({ data, setSelectedProduct }) {
 
@@ -20,8 +21,10 @@ function ProductsSlider({ data, setSelectedProduct }) {
         state => state.WishlistStateData
     )
 
+    const navigate = useNavigate();
+
     const isWishlisted = (id) =>
-        WishlistStateData.some(item => item.product?._id === id);
+        WishlistStateData?.some(item => item.product?._id === id);
 
     const dispatch = useDispatch();
 
@@ -70,6 +73,10 @@ function ProductsSlider({ data, setSelectedProduct }) {
     };
 
     function addToWishlist(id) {
+        if(!isUserLoggedIn()){
+            navigate("/login");
+            return;
+        }
         dispatch(createWishlist({ productId: id }));
     }
 
@@ -78,7 +85,6 @@ function ProductsSlider({ data, setSelectedProduct }) {
     }, [])
 
     useEffect(() => {
-        console.log("Effect Run", success);
 
         if (success) {
             console.log("Toast Called");
@@ -186,14 +192,13 @@ function ProductsSlider({ data, setSelectedProduct }) {
                                             </Link>
 
                                             <button
+                                                type="button"
                                                 className="btn btn-light rounded-circle shadow"
-                                                data-bs-toggle="offcanvas"
-                                                data-bs-target="#QuickViewModal"
                                                 onClick={() => setSelectedProduct(item)}
+                                                aria-label={`Quick view ${item.name}`}
                                             >
                                                 <i className="bi bi-eye"></i>
                                             </button>
-
                                         </div>
 
                                     </div>

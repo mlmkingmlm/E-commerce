@@ -3,12 +3,33 @@ export async function createRecord(collection, payload) {
     try {
         const isFormData = payload instanceof FormData;
 
-        const response = await fetch(`http://localhost:8000/api/${collection}/create`, {
+        let url;
+
+        // ==============================
+        // PAYMENT APIs
+        // ==============================
+
+        if (collection === "payment/verify") {
+
+            url = `http://localhost:8000/api/payment/verify`;
+
+        }
+        // ==============================
+        // NORMAL CREATE APIs
+        // ==============================
+
+        else {
+
+            url = `http://localhost:8000/api/${collection}/create`;
+
+        }
+
+        const response = await fetch(url, {
             method: "POST",
             headers: isFormData
                 ? {
                     Authorization: `Bearer ${localStorage.getItem("token")}`
-                } // ❗ browser khud set karega multipart headers
+                }
                 : {
                     "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}`
                 },
@@ -25,11 +46,14 @@ export async function createRecord(collection, payload) {
     }
 }
 
-export async function getRecord(collection) {
+export async function getRecord(collection, payload) {
     try {
         if (collection == "maincategory") {
             var response = await fetch(`http://localhost:8000/api/maincategory`, {
-                method: "GET"
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
             });
         }
         else if (collection == "brand") {
@@ -90,9 +114,31 @@ export async function getRecord(collection) {
                 }
             );
         }
-         else if (collection == "checkout") {
+        else if (collection == "checkout") {
             var response = await fetch(
                 `http://localhost:8000/api/checkout`,
+                {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+        }
+        else if (collection == `review`) {
+            var response = await fetch(
+                `http://localhost:8000/api/review/product/${payload}`,
+                {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+        }
+        else if (collection == "checkout/allorders") {
+            var response = await fetch(
+                `http://localhost:8000/api/checkout/allorders`,
                 {
                     method: "GET",
                     headers: {
@@ -108,7 +154,7 @@ export async function getRecord(collection) {
         }
 
         const data = await response.json(); // ✅ only once
-        
+
 
         return data.resultObj; // ✅ return same
 
@@ -128,7 +174,11 @@ export async function updateRecord(collection, payload, id) {
                 method: "PATCH",
                 headers: isFormData
                     ? undefined
-                    : { "Content-Type": "application/json" },
+                    : {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                ,
 
                 body: isFormData
                     ? payload

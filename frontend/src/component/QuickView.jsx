@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Offcanvas } from "bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -6,10 +7,11 @@ import { createWishlist } from "../Redux/ActionCreators/WishlistActionCreator";
 import { createCart } from "../Redux/ActionCreators/CartActionCreator";
 
 import { toast } from "react-toastify";
+import { isUserLoggedIn } from "../utils/auth";
 
 
 function QuickView({ product }) {
-    if (!product) return null;
+    console.log(product)
     const { data: WishlistStateData, success, message, error } = useSelector(
         state => state.WishlistStateData
     )
@@ -20,8 +22,20 @@ function QuickView({ product }) {
         color: "",
         size: ""
     });
-
     let navigate = useNavigate()
+    useEffect(() => {
+        if (!product) return;
+
+        const element = document.getElementById("QuickViewModal");
+
+        if (!element) return;
+
+        const offcanvas = Offcanvas.getOrCreateInstance(element);
+        offcanvas.show();
+    }, [product]);
+    if (!product) return null;
+
+
 
     function quantity(value) {
         if (value === "min" && input.qty > 1)
@@ -42,6 +56,11 @@ function QuickView({ product }) {
     }
 
     function addtocart() {
+
+        if(!isUserLoggedIn()){
+            navigate("/login");
+            return;
+        }
 
         // Multiple colors hone par color select karna mandatory
         if (product?.color?.length > 1 && !input.color) {
@@ -89,6 +108,10 @@ function QuickView({ product }) {
     }
 
     function addToWishlist(id) {
+        if(!isUserLoggedIn()){
+            navigate("/login");
+            return;
+        }
         dispatch(createWishlist({ productId: id }));
     }
     return (
@@ -240,14 +263,17 @@ function QuickView({ product }) {
                         </button>
 
                     </div>
-                    <Link
-                        to={`/product/${product._id}`}
+                    <button
                         className="btn btn-link mt-3 text-center border w-100"
+                        data-bs-dismiss="offcanvas"
+                        onClick={() => {
+                            navigate(`/product/${product._id}`)
+                        }}
                     >
 
                         View Full Details →
 
-                    </Link>
+                    </button>
                 </div>
 
             </div>

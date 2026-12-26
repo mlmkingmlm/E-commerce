@@ -1,22 +1,40 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Breadcrup from '../component/Breadcrup';
 import { getCheckout } from '../Redux/ActionCreators/CheckoutActionCreator';
 import { useDispatch, useSelector } from 'react-redux';
 import UserSidebar from '../component/UserSidebar';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Rating from '@mui/material/Rating';
 import Typography from '@mui/material/Typography';
 import { createTestimonial } from '../Redux/ActionCreators/TestimonialActionCreator';
+import { createReview } from '../Redux/ActionCreators/ReviewActionCreator';
 import toast, { Toaster } from 'react-hot-toast';
+import { RESET_REVIEW_STATUS } from "../Redux/Constants.jsx"
 function Orders() {
   const [orders, setOrders] = useState([]);
   const [viewdetails, setViewdetails] = useState(null);
   const [value, setValue] = useState(1);
   const [reviewmsg, setReviewmsg] = useState('');
+  const navigate = useNavigate();
+  const [reviewOrderId, setReviewOrderId] = useState("");
+  const [reviewProductId, setReviewProductId] = useState("");
+
+  // Search
+  const [search, setSearch] = useState("");
+
+  // Selected filters inside modal
+  const [selectedStatus, setSelectedStatus] = useState("All");
+  const [selectedTime, setSelectedTime] = useState("Anytime");
+
+  // Applied filters
+  const [appliedStatus, setAppliedStatus] = useState("All");
+  const [appliedTime, setAppliedTime] = useState("Anytime");
+
 
   const dispatch = useDispatch();
   const { data: CheckoutStateData } = useSelector(state => state.CheckoutStateData);
+  const { data: ReviewStateData, loading, error, success } = useSelector(state => state.ReviewStateData)
 
   const notify = (msg) => toast(msg);
 
@@ -32,15 +50,125 @@ function Orders() {
 
   function postreview(e) {
     e.preventDefault();
+
     const reviewdata = {
-      user: localStorage.getItem("userid"),
-      username: localStorage.getItem("name"),
-      message: reviewmsg,
+      product: reviewProductId,
+      order: reviewOrderId,
+      review: reviewmsg,
       rating: value,
-      date: new Date().toLocaleDateString
+    };
+
+    dispatch(createReview(reviewdata));
+    setReviewmsg("");
+    setValue(1)
+  }
+
+  useEffect(() => {
+
+    if (success) {
+      notify("Review Submitted Successfully");
+
+      dispatch({
+        type: RESET_REVIEW_STATUS
+      });
     }
-    dispatch(createTestimonial(reviewdata));
-    notify("Review Submitted Successfully");
+
+    if (error) {
+      notify(error);
+
+      dispatch({
+        type: RESET_REVIEW_STATUS
+      });
+    }
+
+  }, [success, error]);
+
+
+  const handleTrackOrder = (id) => {
+    navigate(`/track-order/${id}`);
+  };
+
+  const filteredOrders = useMemo(() => {
+
+    const now = new Date();
+
+    return (CheckoutStateData || []).filter(order => {
+
+      // Search by product name
+      const searchMatch = !search.trim() ||
+        (order.products || []).some(prod =>
+          (prod.name || prod.product?.name || "")
+            .toLowerCase()
+            .includes(search.toLowerCase().trim())
+        );
+
+      // Status Filter
+      const status = (order.orderStatus || "").toLowerCase().trim();
+
+      let statusMatch = true;
+
+      if (appliedStatus === "On the way") {
+        statusMatch = [
+          "on the way",
+          "shipped",
+          "in transit",
+          "out for delivery"
+        ].includes(status);
+      }
+      else if (appliedStatus !== "All") {
+        statusMatch = status === appliedStatus.toLowerCase();
+      }
+
+      // Time Filter
+      let timeMatch = true;
+
+      if (appliedTime !== "Anytime") {
+
+        const orderDate = new Date(order.createdAt);
+
+        if (isNaN(orderDate.getTime())) {
+          timeMatch = false;
+        }
+        else {
+          const startDate = new Date(now);
+
+          if (appliedTime === "Last 30 days") {
+            startDate.setDate(now.getDate() - 30);
+          }
+          else if (appliedTime === "Last 6 months") {
+            startDate.setMonth(now.getMonth() - 6);
+          }
+          else if (appliedTime === "Last year") {
+            startDate.setFullYear(now.getFullYear() - 1);
+          }
+
+          timeMatch = orderDate >= startDate && orderDate <= now;
+        }
+      }
+
+      return searchMatch && statusMatch && timeMatch;
+
+    });
+
+  }, [CheckoutStateData, search, appliedStatus, appliedTime]);
+
+
+  // Apply Filters
+  function applyFilters() {
+    setAppliedStatus(selectedStatus);
+    setAppliedTime(selectedTime);
+  }
+
+
+  // Clear Filters
+  function clearFilters() {
+    setSelectedStatus("All");
+    setSelectedTime("Anytime");
+
+    setAppliedStatus("All");
+    setAppliedTime("Anytime");
+
+    setSearch("");
   }
 
 
@@ -48,9 +176,6 @@ function Orders() {
     <>
       {/* start page content */}
       <div className="page-content">
-        {/* breadcrumb */}
-        <Breadcrup title="Orders" />
-
         {/* main section */}
         <section className="section-padding">
           <div className="container">
@@ -118,6 +243,8 @@ function Orders() {
                               type="text"
                               className="form-control ps-5 rounded-0"
                               placeholder="Search Product..."
+                              value={search}
+                              onChange={(e) => setSearch(e.target.value)}
                             />
                             <span className="position-absolute top-50 product-show translate-middle-y">
                               <i className="bi bi-search ms-3" />
@@ -142,8 +269,8 @@ function Orders() {
                 </div>
 
                 {/* orders mapping */}
-                {(CheckoutStateData || []).length > 0 ? (
-                  CheckoutStateData.map((order) => (
+                {(filteredOrders || []).length > 0 ? (
+                  filteredOrders.map((order) => (
                     <div className="card rounded-0 mb-3" key={order.id}>
                       <div className="card-body">
                         <div className="d-flex flex-column flex-xl-row gap-3">
@@ -180,16 +307,20 @@ function Orders() {
                                       </button>
                                     </section>
                                     <section className='d-flex gap-2 w-100'>
-                                      <Link to={`/product/${prod.product}`} className="btn btn-dark btn-sm border rounded-0 mx-1">Shop Again</Link>
-                                      <button
+                                      <Link to={`/product/${prod.product._id}`} className="btn btn-dark btn-sm border rounded-0 mx-1">Shop Again</Link>
+                                      {order.orderStatus === "Delivered" ? <button
                                         type="button"
                                         className="btn btn-sm border rounded-0"
                                         data-bs-toggle="modal"
                                         data-bs-target="#addReviewModal"
+                                        onClick={() => {
+                                          setReviewOrderId(order._id);
+                                          setReviewProductId(prod.product._id)
+                                        }}
                                       >
 
                                         Review
-                                      </button>
+                                      </button> : null}
                                     </section>
                                   </div>
                                 </div>
@@ -200,16 +331,25 @@ function Orders() {
                           <div className="d-none d-xl-block vr" />
 
                           {/* view details */}
-                          <div className="d-grid align-self-start align-self-xl-center">
+                          <div className="d-grid gap-2 align-self-start align-self-xl-center">
                             <button
                               type="button"
                               className="btn btn-outline-dark btn-ecomm"
-                              onClick={() => handleViewDetails(order.id)}
+                              onClick={() => handleViewDetails(order._id)}
                             >
-                              {viewdetails === order.id ? 'Hide Details' : 'View Details'}
+                              {viewdetails === order._id ? 'Hide Details' : 'View Details'}
                             </button>
 
-                            {viewdetails === order.id && (
+                            <button
+                              type="button"
+                              className="btn btn-success btn-ecomm"
+                              onClick={() => handleTrackOrder(order._id)}
+                            >
+                              <i className="bi bi-truck me-2"></i>
+                              Track Order
+                            </button>
+
+                            {viewdetails === order._id && (
                               <table className="table table-bordered mt-3">
                                 <tbody>
                                   <tr><th>Order ID</th><td>{order.id}</td></tr>
@@ -219,7 +359,7 @@ function Orders() {
                                   <tr><th>Subtotal</th><td>{order.subtotal}</td></tr>
                                   <tr><th>Shipping</th><td>{order.shipping}</td></tr>
                                   <tr><th>Total</th><td>{order.total}</td></tr>
-                                  <tr><th>Date</th><td>{new Date(order.date).toLocaleString()}</td></tr>
+                                  <tr><th>Date</th><td>{new Date(order.createdAt).toLocaleString()}</td></tr>
                                 </tbody>
                               </table>
                             )}
@@ -242,7 +382,26 @@ function Orders() {
                     </div>
                   ))
                 ) : (
-                  <p className="text-center mt-4">No orders found.</p>
+                  <div className="text-center py-5">
+                    <i className="bi bi-box-seam fs-1 text-muted"></i>
+
+                    <h5 className="fw-bold mt-3">
+                      No Item Found!
+                    </h5>
+
+                    <p className="text-muted">
+                      No orders match your selected filters.
+                    </p>
+
+                    <button
+                      className="btn btn-dark"
+                      onClick={clearFilters}
+                    >
+                      Clear Filters
+                    </button>
+                  </div>
+
+
                 )}
               </div>
             </div>
@@ -266,18 +425,28 @@ function Orders() {
                 <h6 className="mb-3 fw-bold">Status</h6>
                 <div className="status-radio d-flex flex-column gap-2">
                   {['All', 'On the way', 'Delivered', 'Cancelled', 'Returned'].map((label, i) => (
+
                     <div className="form-check" key={i}>
+
                       <input
                         className="form-check-input"
                         type="radio"
                         name="flexRadioDefault"
                         id={`status-${i}`}
-                        defaultChecked={i === 0}
+                        value={label}
+                        checked={selectedStatus === label}
+                        onChange={(e) => setSelectedStatus(e.target.value)}
                       />
-                      <label className="form-check-label" htmlFor={`status-${i}`}>
+
+                      <label
+                        className="form-check-label"
+                        htmlFor={`status-${i}`}
+                      >
                         {label}
                       </label>
+
                     </div>
+
                   ))}
                 </div>
 
@@ -286,33 +455,54 @@ function Orders() {
                 <h6 className="mb-3 fw-bold">Time</h6>
                 <div className="status-radio d-flex flex-column gap-2">
                   {['Anytime', 'Last 30 days', 'Last 6 months', 'Last year'].map((label, i) => (
+
                     <div className="form-check" key={i}>
+
                       <input
                         className="form-check-input"
                         type="radio"
                         name="flexRadioTime"
                         id={`time-${i}`}
-                        defaultChecked={i === 0}
+                        value={label}
+                        checked={selectedTime === label}
+                        onChange={(e) => setSelectedTime(e.target.value)}
                       />
-                      <label className="form-check-label" htmlFor={`time-${i}`}>
+
+                      <label
+                        className="form-check-label"
+                        htmlFor={`time-${i}`}
+                      >
                         {label}
                       </label>
+
                     </div>
+
                   ))}
                 </div>
               </div>
               <div className="modal-footer">
+
                 <div className="d-flex align-items-center gap-3 w-100">
+
                   <button
                     type="button"
                     className="btn btn-outline-dark btn-ecomm w-50"
+                    onClick={clearFilters}
                   >
                     Clear Filters
                   </button>
-                  <button type="button" className="btn btn-dark btn-ecomm w-50">
+
+                  <button
+                    type="button"
+                    className="btn btn-dark btn-ecomm w-50"
+                    onClick={applyFilters}
+                    data-bs-dismiss="modal"
+                  >
                     Apply
                   </button>
+
                 </div>
+
               </div>
             </div>
           </div>
@@ -334,7 +524,7 @@ function Orders() {
               </div>
               <div className="modal-body">
                 <form onSubmit={(e) => postreview(e)}>
-                  <textarea name="reviewmsg" id="" placeholder='enter your message...' className='w-100' onChange={(e) => { setReviewmsg(e.target.value) }} required></textarea>
+                  <textarea name="reviewmsg" id="" placeholder='enter your message...' className='w-100' value={reviewmsg} onChange={(e) => { setReviewmsg(e.target.value) }} required></textarea>
                   <Box sx={{ '& > legend': { mt: 2 } }}>
                     <Typography component="legend">Give Stars</Typography>
                     <Rating

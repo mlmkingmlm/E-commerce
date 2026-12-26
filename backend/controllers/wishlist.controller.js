@@ -51,17 +51,28 @@ export const getWishlist = async (req, res) => {
 
 export const removeWishlist = async (req, res) => {
   try {
-    console.log(req.params.id)
-    await Wishlist.findOneAndDelete(req.params.id)
+    console.log("Wishlist ID:", req.params.id);
+
+    const deletedItem = await Wishlist.findOneAndDelete({
+      _id: req.params.id,
+    });
+
+    if (!deletedItem) {
+      return res.status(404).json({
+        success: false,
+        message: "Wishlist item not found",
+      });
+    }
 
     res.status(200).json({
       success: true,
       message: "Removed from wishlist",
-    })
+      data: deletedItem,
+    });
   } catch (error) {
     res.status(500).json({
       success: false,
       message: error.message,
-    })
+    });
   }
-}
+};

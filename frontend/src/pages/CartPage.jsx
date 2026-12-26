@@ -86,15 +86,15 @@ function CartPage() {
 
 
   function addToWishlist(item) {
-    let x = WishlistStateData.find(x => x._id === item._id)
+    let x = WishlistStateData.find(x => x.product._id === item.product._id);
     if (x) {
-      notify("Product Already Exist in Wishlist")
+      notify("Product Already Exist in Wishlist");
     }
     else {
-      dispatch(createWishlist({ productId: item.product._id}))
+      dispatch(createWishlist({ productId: item.product._id }))
       notify("Product Added to Wishlist")
-      dispatch(deleteCart(item._id))
-      getAPIData()
+      dispatch(deleteCart(item._id));
+      dispatch(getCart());
     }
 
   }
@@ -102,7 +102,6 @@ function CartPage() {
     <>
       {/*start page content*/}
       <div className="page-content">
-        <Breadcrup title="Cart-Pzge" />
         {/*start product details*/}
         <section className="section-padding">
           <div className="container">
@@ -117,69 +116,85 @@ function CartPage() {
               </div>
             </div>
             <div className="row g-4">
-              <div className="col-12 col-xl-8">
+              <div className={`${(CartStateData || []).length>0?"col-12 col-xl-8":"col-12"}`}>
                 {
-                  (CartStateData || []).map(item => {
-                    return <div key={item.id} className="card rounded-0 mb-3">
-                      <div className="card-body">
-                        <div className="d-flex flex-column flex-lg-row gap-3">
-                          <div className="product-img">
-                            <img
-                              src={item?.product?.pic[0]}
-                              width={150}
-                              height={200}
-                              alt=""
-                            />
-                          </div>
-                          <div className="product-info flex-grow-1">
-                            <h5 className="fw-bold mb-0">
-                              {item?.product?.name}
-                            </h5>
-                            <div className="product-price d-flex align-items-center gap-2 mt-3">
-                              <div className="h6 fw-bold">${item?.product?.finalPrice}</div>
-                              <div className="h6 fw-bold text-danger">{`(${item?.product?.discount}% off)`}</div>
+                  (CartStateData || []).length > 0 ? (
+                    CartStateData.map(item => {
+                      return <div key={item.id} className="card rounded-0 mb-3">
+                        <div className="card-body">
+                          <div className="row">
+                            <div className="col-12 col-lg-4 mt-2 mt-lg-0">
+                              <img
+                                src={item?.product?.pic[0]}
+                                width={150}
+                                height={200}
+                                alt=""
+                                className='w-100'
+                              />
                             </div>
-                            <div className="mt-3 hstack gap-2">
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-light border rounded-0"
-                                data-bs-toggle="modal"
-                                data-bs-target="#SizeModal"
-                              >
-                                Size : {item?.size}
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-light border rounded-0"
-                                data-bs-toggle="modal"
-                                data-bs-target="#QtyModal"
-                              >
-                                Qty : {item?.quantity}
-                              </button>
-                            </div>
-                            <div className='mt-3'>
-                              <div className="btn-group">
-                                <button className='btn btn-sm btn-dark' onClick={() => updateRecord('DEC', item._id)}><i className='bi bi-dash fs-5'></i></button>
-                                <h3 style={{ width: 50 }} className='text-center'>{item?.quantity}</h3>
-                                <button className='btn btn-sm btn-dark' onClick={() => updateRecord('INC', item._id)}><i className='bi bi-plus fs-5'></i></button>
+                            <div className="col-12 col-lg-4 mt-4 mt-lg-0 d-flex flex-column justify-content-center align-items-center">
+                              <h5 className="fw-bold mb-0">
+                                {item?.product?.name}
+                              </h5>
+                              <div className="product-price d-flex align-items-center gap-2 mt-3">
+                                <div className="h6 fw-bold">₹{item?.product?.finalPrice}</div>
+                                <div className="h6 fw-bold text-danger">{`(${item?.product?.discount}% off)`}</div>
+                              </div>
+                              <div className="mt-3 gap-2">
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-light border rounded-0"
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#SizeModal"
+                                >
+                                  Size : {item?.size}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-light border rounded-0"
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#QtyModal"
+                                >
+                                  Qty : {item?.quantity}
+                                </button>
+                              </div>
+                              <div className='mt-3'>
+                                <div className="btn-group">
+                                  <button className='btn btn-sm btn-dark' onClick={() => updateRecord('DEC', item._id)}><i className='bi bi-dash fs-5'></i></button>
+                                  <h3 style={{ width: 50 }} className='text-center'>{item?.quantity}</h3>
+                                  <button className='btn btn-sm btn-dark' onClick={() => updateRecord('INC', item._id)}><i className='bi bi-plus fs-5'></i></button>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <div className="d-none d-lg-block vr" />
-                          <div className="d-grid gap-2 align-self-start align-self-lg-center">
-                            <button type="button" className="btn btn-ecomm" onClick={() => deleteRecord(item._id)}>
-                              <i className="bi bi-x-lg me-2" />
-                              Remove
-                            </button>
-                            <button type="button" className="btn dark btn-ecomm" onClick={() => addToWishlist(item)}>
-                              <i className="bi bi-suit-heart me-2" />
-                              Move to Wishlist
-                            </button>
+                            <div className=" col-12 col-lg-4 mt-4 mt-lg-0 border-start d-grid gap-2 align-self-start align-self-lg-center">
+                              <button type="button" className="btn btn-ecomm" onClick={() => deleteRecord(item._id)}>
+                                <i className="bi bi-x-lg me-2" />
+                                Remove
+                              </button>
+                              <button type="button" className="btn dark btn-ecomm" onClick={() => addToWishlist(item)}>
+                                <i className="bi bi-suit-heart me-2" />
+                                Move to Wishlist
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
+                    })
+                  ) : (
+                    <div className="text-center py-5 w-100">
+                      <i className="bi bi-cart-x fs-1 text-muted"></i>
+
+                      <h3 className="fw-bold mt-3">No Item Found!</h3>
+
+                      <p className="text-muted">
+                        Your shopping bag is currently empty.
+                      </p>
+
+                      <Link to="/shop" className="btn btn-dark mt-2">
+                        Continue Shopping
+                      </Link>
                     </div>
-                  })
+                  )
                 }
               </div>
               {
@@ -194,12 +209,12 @@ function CartPage() {
                       <hr />
                       <div className="hstack align-items-center justify-content-between">
                         <p className="mb-0">Delivery</p>
-                        <p className="mb-0">${shipping}</p>
+                        <p className="mb-0">₹{shipping}</p>
                       </div>
                       <hr />
                       <div className="hstack align-items-center justify-content-between fw-bold text-content">
                         <p className="mb-0">Total Amount</p>
-                        <p className="mb-0">${total}</p>
+                        <p className="mb-0">₹{total}</p>
                       </div>
                       <div className="d-grid mt-4">
                         <Link

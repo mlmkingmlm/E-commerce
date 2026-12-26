@@ -1,15 +1,17 @@
 
 import React, { useState } from 'react'
 import ProductCard from './ProductCard';
+import QuickView from './QuickView';
 
-function LatestProduct({ category, data }) {
+function LatestProduct({ category, data, setSelectedProduct }) {
   let [selectedCategory, setSelectedCategory] = useState("All")
+
   return (
     <section className="product-tab-section section-padding bg-light">
       <div className="container">
         <div className="text-center pb-3">
           <h3 className="mb-0 h3 fw-bold">Latest Products</h3>
-          <p className="mb-0 text-capitalize">The purpose of lorem ipsum</p>
+          <p className="mb-0 text-capitalize">Discover our newest arrivals, crafted just for you.</p>
         </div>
         <div className="row">
           <div className="col-auto mx-auto">
@@ -51,8 +53,8 @@ function LatestProduct({ category, data }) {
         <hr />
         <div className="tab-content tabular-product">
           <div className="tab-pane fade show active">
-            <div className="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-4 row-cols-xxl-5 g-4">
-              {selectedCategory === "All" ? <ProductCard products={data.slice(0,16)} /> : <ProductCard products={data.filter((x)=>x.maincategory == selectedCategory).slice(0,16)}/> }
+            <div className="row row-cols-1 row-cols-md-3 row-cols-lg-4 row-cols-xl-4 row-cols-xxl-5 g-4">
+              {selectedCategory === "All" ? <ProductCard products={data.slice(0, 16)} setSelectedProduct={setSelectedProduct} /> : <ProductCard products={data.filter((x) => x.maincategory == selectedCategory).slice(0, 16)} setSelectedProduct={setSelectedProduct} />}
             </div>
           </div>
         </div>

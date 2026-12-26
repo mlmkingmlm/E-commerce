@@ -26,28 +26,29 @@ export default function FormValidator(e) {
             else
                 return ""
         case "email":
-            if (!value || value.length === 0)
-                return name + "Field is Mandatory"
-            else if (value.length < 14)
-                return name + "Length must be >14"
+            if (!value || value.trim().length === 0)
+                return "Email field is mandatory";
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+                return "Please enter a valid email address";
             else
-                return ""
+                return "";
         case "password":
             if (!value || value.length === 0)
                 return name + "Field is Mandatory"
             else if (!schema.validate(value))
-                return "Invalid  Password,It must contain max 20 characters,atleast  1 uppercase,1 lowercase,No spaces,1 digit"
+                return " Invalid  Password,It must contain max 20 characters,atleast  1 uppercase,1 lowercase,No spaces,1 digit"
             else
                 return ""
 
         case "number":
         case "mobile":
+        case "phone":
             if (!value || value.length === 0)
                 return name + "Field is Mandatory"
             else if (value.length !== 10)
-                return name + "Length must be 10 digits for valid Mobile Number"
+                return name + " Length must be 10 digits for valid Mobile Number"
             else if (!(value.startsWith("9")) && !(value.startsWith("8")) && !(value.startsWith("7")) && !(value.startsWith("6"))) {
-                return name + "is invalid,Not a Mobile Number"
+                return name + " is invalid,Not a Mobile Number"
             }
 
             else

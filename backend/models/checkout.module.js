@@ -67,7 +67,7 @@ const checkoutSchema = new mongoose.Schema(
 
         paymentMode: {
             type: String,
-            enum: ["COD", "Net Banking", "UPI", "Card"],
+            enum: ["COD", "ONLINE"],
             default: "COD"
         },
 
@@ -75,6 +75,26 @@ const checkoutSchema = new mongoose.Schema(
             type: String,
             enum: ["Pending", "Paid", "Failed", "Refunded"],
             default: "Pending"
+        },
+
+        paymentMethod: {
+            type: String,
+            default: ""
+        },
+
+        razorpayOrderId: {
+            type: String,
+            default: ""
+        },
+
+        razorpayPaymentId: {
+            type: String,
+            default: ""
+        },
+
+        razorpaySignature: {
+            type: String,
+            default: ""
         },
 
         orderStatus: {
@@ -89,6 +109,44 @@ const checkoutSchema = new mongoose.Schema(
                 "Cancelled"
             ],
             default: "Order Placed"
+        },
+
+        tracking: [
+            {
+                status: {
+                    type: String,
+                    required: true
+                },
+
+                message: {
+                    type: String,
+                    default: ""
+                },
+
+                time: {
+                    type: Date,
+                    default: Date.now
+                }
+            }
+        ],
+
+        estimatedDelivery: {
+            type: Date
+        },
+
+        deliveryPartner: {
+            type: String,
+            default: ""
+        },
+
+        trackingNumber: {
+            type: String,
+            default: ""
+        },
+
+        cancelReason: {
+            type: String,
+            default: ""
         }
     },
     {

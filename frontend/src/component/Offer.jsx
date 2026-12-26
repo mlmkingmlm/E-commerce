@@ -93,21 +93,72 @@ function Offer() {
                       </div>
 
                     </div>
-                  ) : (
-                    <div className="offer-icon">
-                      <i className={item.icon}></i>
-                    </div>
-                  )
+                  ) :
+                    item.name === "Easy Return" ? (
+
+                      <div className="return-animation">
+
+                        <div className="return-arrow">
+                          <i className="fa-solid fa-rotate-left"></i>
+                        </div>
+
+                        <div className="return-box">
+
+                          <i className="fa-solid fa-box"></i>
+
+                        </div>
+
+                      </div>
+
+                    ) :
+                      item.name === "Secure Payment" ? (
+
+                        <div className="payment-animation">
+
+                          <div className="credit-card">
+                            <i className="fa-regular fa-credit-card"></i>
+                          </div>
+
+                          <div className="shield">
+                            <i className="fa-solid fa-shield-halved"></i>
+                          </div>
+
+                          <div className="success-circle">
+                            <i className="fa-solid fa-check"></i>
+                          </div>
+
+                        </div>
+
+                      ) :
+                        item.name === "Support" ? (
+
+                          <div className="support-animation">
+
+                            <div className="support-headset">
+                              <i className="fa-solid fa-headset"></i>
+                            </div>
+
+                            <div className="chat-bubble">
+
+                              <span></span>
+                              <span></span>
+                              <span></span>
+
+                            </div>
+
+                          </div>
+
+                        ) : (
+                          <div className="offer-icon">
+                            <i className={item.icon}></i>
+                          </div>
+                        )
+
                 }
 
-                <h4>{item.name}</h4>
+                < h4 > {item.name}</h4>
 
                 <p>{item.description}</p>
-
-                <Link className="offer-btn">
-                  Learn More
-                  <i className="fa-solid fa-arrow-right ms-2"></i>
-                </Link>
               </div>
             </SwiperSlide>
 
@@ -115,7 +166,7 @@ function Offer() {
         </Swiper>
       </div>
       {/*end row*/}
-    </section>
+    </section >
 
   )
 }

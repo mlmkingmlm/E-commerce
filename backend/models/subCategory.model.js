@@ -7,7 +7,10 @@ const subCategorySchema = new Schema({
         type: Boolean,
         required: true
     },
-    mainCategory_id: { type: String, required: true }
+    mainCategory_id: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "MainCategory"
+    }
 });
 
 const subCategoryModel = mongoose.model("Subcategory", subCategorySchema);

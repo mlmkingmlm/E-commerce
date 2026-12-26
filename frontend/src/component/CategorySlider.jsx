@@ -11,7 +11,7 @@ import 'swiper/css/pagination';
 import { Autoplay, FreeMode, Pagination } from 'swiper/modules';
 import { Link } from 'react-router-dom';
 
-function CategorySlider({title, data}) {
+function CategorySlider({ title, data }) {
     function getSlidesPerView() {
         if (window.innerWidth < 560)
             return 2
@@ -57,25 +57,34 @@ function CategorySlider({title, data}) {
                         <Swiper {...options}>
                             {
                                 data.map(item => {
-                                    return <SwiperSlide key={item.id}> <Link to={`/shop/subcategory/${item.name}`}>
-                                        <div className="card">
-                                            <div className="card-body">
-                                                <div className="overflow-hidden">
-                                                    <img
-                                                        src={item.pic}
-                                                        className="card-img-top rounded-0"
-                                                        width="100%"
-                                                        height={150}
-                                                        alt="..."
-                                                    />
-                                                </div>
-                                                <div className="text-center">
-                                                    <h5 className="mb-1 cartegory-name mt-3">{item.name}</h5>
-                                                    <h6 className="mb-0 product-number">856 Products</h6>
+                                    return <SwiperSlide key={item.id} className="h-100">
+                                        <Link to={`/shop/subcategory/${item.name}`} className="text-decoration-none">
+                                            <div className="card h-100 category-card">
+                                                <div className="card-body d-flex flex-column">
+                                                    <div className="overflow-hidden">
+                                                        <img
+                                                            src={item.pic}
+                                                            className="card-img-top rounded-0"
+                                                            width="100%"
+                                                            height={150}
+                                                            alt=""
+                                                        />
+                                                    </div>
+
+                                                    <div className="text-center mt-3 flex-grow-1 d-flex flex-column justify-content-between">
+                                                        <div>
+                                                            <h5 className="mb-1 category-name" style={{height:50}}>
+                                                                {item.name}
+                                                            </h5>
+                                                        </div>
+
+                                                        <h6 className="mb-0 product-number">
+                                                            856 Products
+                                                        </h6>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </Link>
+                                        </Link>
                                     </SwiperSlide>
                                 })
                             }

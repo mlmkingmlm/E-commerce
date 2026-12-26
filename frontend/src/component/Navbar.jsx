@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getMaincategory } from '../Redux/ActionCreators/MainCategoryActionCreator'
 import { getSubcategory } from "../Redux/ActionCreators/SubcategoryActionCreator"
@@ -230,34 +230,33 @@ function Navbar() {
                 </div>
               </a>
             </li>
+            {localStorage.getItem("isLogin") ? <>
+              <li className="nav-item">
+                <Link className="nav-link" to="/wishlist">
+                  <i className="bi bi-suit-heart" />
+                </Link>
+              </li>
+              <li
+                className="nav-item"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#offcanvasRight"
+              >
+                <Link className="nav-link position-relative" to="/cart">
+                  <div className="cart-badge">8</div>
+                  <i className="bi bi-basket2" />
+                </Link>
+              </li>
+            </> : ""}
             <li className="nav-item">
-              <a className="nav-link" href="search.html">
-                <i className="bi bi-search" />
-              </a>
-            </li>
-            <li className="nav-item">
-              <Link className="nav-link" to="/wishlist">
-                <i className="bi bi-suit-heart" />
-              </Link>
-            </li>
-            <li
-              className="nav-item"
-              data-bs-toggle="offcanvas"
-              data-bs-target="#offcanvasRight"
-            >
-              <Link className="nav-link position-relative" to="/cart">
-                <div className="cart-badge">8</div>
-                <i className="bi bi-basket2" />
-              </Link>
-            </li>
-            <li className="nav-item">
-              <Link className="nav-link" to="/dashboard">
+              <Link className="nav-link" to={`${localStorage.getItem("role")==="admin"?"/admin":"/dashboard"}`}>
                 <i className="bi bi-person-circle" />
               </Link>
             </li>
+
           </ul>
         </nav>
       </header>
+      
     </>
   )
 }

@@ -12,8 +12,11 @@ import { TestimonialSagas } from "./TestimonialSagas";
 import { UsersSagas } from "./UsersSagas";
 import { WishlistSagas } from "./WishlistSagas";
 import { AddressSagas } from "./AddressSagas";
+import { OrdersStatusSagas } from "./OrdersStatusSagas";
+import { PaymentSagas } from "./PaymentSagas";
+import { ReviewSagas } from "./ReviewSagas";
 
-export default function* RootSagas(){
+export default function* RootSagas() {
     yield all([
         MaincategorySagas(),
         SubcategorySagas(),
@@ -27,6 +30,9 @@ export default function* RootSagas(){
         CartSagas(),
         AddressSagas(),
         CheckoutSagas(),
+        OrdersStatusSagas(),
+        PaymentSagas(),
+        ReviewSagas(),
         TestimonialSagas()
     ])
 }

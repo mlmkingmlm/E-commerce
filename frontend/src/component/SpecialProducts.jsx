@@ -38,13 +38,13 @@ function SpecialProducts({ data }) {
                 </ul>
                 <div className="buttons mt-4 d-flex flex-column flex-lg-row gap-3">
                   <Link
-                    to={`/shop/${data.id}`}
+                    to={`/product/${data._id}`}
                     className="btn btn-lg btn-dark btn-ecomm px-5 py-3"
                   >
                     Buy Now
                   </Link>
                   <Link
-                    to={`/product/${data.id}`}
+                    to={`/product/${data._id}`}
                     className="btn btn-lg btn-outline-dark btn-ecomm px-5 py-3"
                   >
                     View Details

@@ -6,6 +6,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import ProductsSlider from '../component/ProductsSlider';
 import { getCart, createCart } from "../Redux/ActionCreators/CartActionCreator"
 import { getWishlist, createWishlist } from "../Redux/ActionCreators/WishlistActionCreator"
+import { getReview } from "../Redux/ActionCreators/ReviewActionCreator";
 
 import { Swiper, SwiperSlide } from 'swiper/react';
 
@@ -22,6 +23,8 @@ import { toast } from 'react-toastify';
 
 function Productdetails() {
   let { data: ProductStateData } = useSelector(state => state.ProductStateData);
+  let { data: ReviewStateData } = useSelector(state => state.ReviewStateData);
+
   let CartStateData = useSelector(state => state.CartStateData)
   let { data: WishlistStateData } = useSelector(
     state => state.WishlistStateData
@@ -98,11 +101,45 @@ function Productdetails() {
     navigate("/wishlist")
   }
 
+  // calculate review average 
+
+  const reviews = ReviewStateData?.reviews || [];
+
+  const totalReviews =
+    ReviewStateData?.totalReviews || reviews.length || 0;
+
+  const averageRating =
+    Number(ReviewStateData?.averageRating || 0);
+
+  const getRatingCount = (rating) => {
+
+    return reviews.filter(
+      item => Number(item.rating) === rating
+    ).length;
+
+  };
+
+  const getRatingPercentage = (rating) => {
+
+    if (!totalReviews) {
+      return 0;
+    }
+
+    return Math.round(
+      (getRatingCount(rating) / totalReviews) * 100
+    );
+
+  };
+
   useEffect(() => {
     dispatch(getProduct());
     dispatch(getCart());
-    dispatch(getWishlist())
-  }, [dispatch]);
+    dispatch(getWishlist());
+
+    if (id) {
+      dispatch(getReview(id));
+    }
+  }, [dispatch, id]);
 
   useEffect(() => {
     if (ProductStateData.length && id) {
@@ -121,13 +158,12 @@ function Productdetails() {
     <>
       {/*start page content*/}
       <div className="page-content">
-        <Breadcrup title="Product-Details" />
         {/*start product details*/}
-        <section className="py-4">
+        <section className="py-4 mt-3">
           <div className="container">
             <div className="row g-4">
               <div className="col-12 col-xl-7">
-                <div className="col-10">
+                <div className="col-10 mt-5">
                   {data?.pic?.length ? (
                     <Swiper
                       effect="cards"
@@ -157,14 +193,27 @@ function Productdetails() {
                     {data.description}
                   </p>
                   <div className="product-rating">
+
                     <div className="hstack gap-2 border p-1 mt-3 width-content">
+
                       <div>
-                        <span className="rating-number">4.8</span>
+
+                        <span className="rating-number">
+                          {averageRating.toFixed(1)}
+                        </span>
+
                         <i className="bi bi-star-fill ms-1 text-warning" />
+
                       </div>
+
                       <div className="vr" />
-                      <div>162 Ratings</div>
+
+                      <div>
+                        {totalReviews} Ratings
+                      </div>
+
                     </div>
+
                   </div>
                   <hr />
                   <div className="product-price d-flex align-items-center gap-3">
@@ -245,280 +294,214 @@ function Productdetails() {
                   </div>
                   <hr className="my-3" />
                   <div className="customer-ratings">
-                    <h6 className="fw-bold mb-3">Customer Ratings</h6>
+
+                    <h6 className="fw-bold mb-3">
+                      Customer Ratings
+                    </h6>
+
                     <div className="d-flex align-items-center gap-4 gap-lg-5 flex-wrap flex-lg-nowrap">
-                      <div className="">
+
+                      {/* Average Rating */}
+
+                      <div>
+
                         <h1 className="mb-2 fw-bold">
-                          4.8
+
+                          {averageRating.toFixed(1)}
+
                           <span className="fs-5 ms-2 text-warning">
                             <i className="bi bi-star-fill" />
                           </span>
+
                         </h1>
-                        <p className="mb-0">3.8k Verified Buyers</p>
+
+                        <p className="mb-0">
+                          {totalReviews} Verified Reviews
+                        </p>
+
                       </div>
+
+
                       <div className="vr d-none d-lg-block" />
+
+
+                      {/* Rating Distribution */}
+
                       <div className="w-100">
-                        <div className="rating-wrrap hstack gap-2 align-items-center">
-                          <p className="mb-0">5</p>
-                          <div className="">
-                            <i className="bi bi-star" />
-                          </div>
+
+                        {[5, 4, 3, 2, 1].map((rating) => (
+
                           <div
-                            className="progress flex-grow-1 mb-0 rounded-0"
-                            style={{ height: 4 }}
+                            key={rating}
+                            className="rating-wrrap hstack gap-2 align-items-center"
                           >
+
+                            <p className="mb-0">
+                              {rating}
+                            </p>
+
+                            <div>
+                              <i className="bi bi-star-fill text-warning" />
+                            </div>
+
                             <div
-                              className="progress-bar bg-success"
-                              role="progressbar"
-                              style={{ width: "75%" }}
-                            />
+                              className="progress flex-grow-1 mb-0 rounded-0"
+                              style={{ height: 4 }}
+                            >
+
+                              <div
+                                className="progress-bar"
+                                role="progressbar"
+                                style={{
+                                  width: `${getRatingPercentage(rating)}%`
+                                }}
+                              />
+
+                            </div>
+
+                            <p className="mb-0">
+                              {getRatingCount(rating)}
+                            </p>
+
                           </div>
-                          <p className="mb-0">1528</p>
-                        </div>
-                        <div className="rating-wrrap hstack gap-2 align-items-center">
-                          <p className="mb-0">4</p>
-                          <div className="">
-                            <i className="bi bi-star" />
-                          </div>
-                          <div
-                            className="progress flex-grow-1 mb-0 rounded-0"
-                            style={{ height: 4 }}
-                          >
-                            <div
-                              className="progress-bar bg-success"
-                              role="progressbar"
-                              style={{ width: "65%" }}
-                            />
-                          </div>
-                          <p className="mb-0">253</p>
-                        </div>
-                        <div className="rating-wrrap hstack gap-2 align-items-center">
-                          <p className="mb-0">3</p>
-                          <div className="">
-                            <i className="bi bi-star" />
-                          </div>
-                          <div
-                            className="progress flex-grow-1 mb-0 rounded-0"
-                            style={{ height: 4 }}
-                          >
-                            <div
-                              className="progress-bar bg-info"
-                              role="progressbar"
-                              style={{ width: "45%" }}
-                            />
-                          </div>
-                          <p className="mb-0">258</p>
-                        </div>
-                        <div className="rating-wrrap hstack gap-2 align-items-center">
-                          <p className="mb-0">2</p>
-                          <div className="">
-                            <i className="bi bi-star" />
-                          </div>
-                          <div
-                            className="progress flex-grow-1 mb-0 rounded-0"
-                            style={{ height: 4 }}
-                          >
-                            <div
-                              className="progress-bar bg-warning"
-                              role="progressbar"
-                              style={{ width: "35%" }}
-                            />
-                          </div>
-                          <p className="mb-0">78</p>
-                        </div>
-                        <div className="rating-wrrap hstack gap-2 align-items-center">
-                          <p className="mb-0">1</p>
-                          <div className="">
-                            <i className="bi bi-star" />
-                          </div>
-                          <div
-                            className="progress flex-grow-1 mb-0 rounded-0"
-                            style={{ height: 4 }}
-                          >
-                            <div
-                              className="progress-bar bg-danger"
-                              role="progressbar"
-                              style={{ width: "25%" }}
-                            />
-                          </div>
-                          <p className="mb-0">27</p>
-                        </div>
+
+                        ))}
+
                       </div>
+
                     </div>
+
                   </div>
                   <hr className="my-3" />
                   <div className="customer-reviews">
-                    <h6 className="fw-bold mb-3">Customer Reviews (875)</h6>
-                    <div className="reviews-wrapper">
-                      <div className="d-flex flex-column flex-lg-row gap-3">
-                        <div className="">
-                          <span className="badge bg-green rounded-0">
-                            5<i className="bi bi-star-fill ms-1" />
-                          </span>
-                        </div>
-                        <div className="flex-grow-1">
-                          <p className="mb-2">
-                            This is some content from a media component. You can
-                            replace this with any content and adjust it as needed.
-                            Some quick example text to build on the card title and
-                            make.
-                          </p>
-                          <div className="review-img">
-                            <img
-                              src="assets/images/featured-products/05.webp"
-                              alt=""
-                              width={70}
-                            />
-                          </div>
-                          <div className="d-flex flex-column flex-sm-row gap-3 mt-3">
-                            <div className="hstack flex-grow-1 gap-3">
-                              <p className="mb-0">Jhon Deo</p>
-                              <div className="vr" />
-                              <div className="date-posted">12 June 2020</div>
-                            </div>
-                            <div className="hstack">
-                              <div className="">
-                                <i className="bi bi-hand-thumbs-up me-2" />
-                                68
-                              </div>
-                              <div className="mx-3" />
-                              <div className="">
-                                <i className="bi bi-hand-thumbs-down me-2" />
-                                24
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+
+                    <h6 className="fw-bold mb-3">
+                      Customer Reviews ({totalReviews})
+                    </h6>
+
+
+                    {reviews.length === 0 ? (
+
+                      <div className="text-center py-4 border">
+
+                        <i
+                          className="bi bi-chat-square-text fs-1 text-muted"
+                        />
+
+                        <h6 className="mt-3">
+                          No reviews yet
+                        </h6>
+
+                        <p className="text-muted mb-0">
+                          Be the first customer to review this product.
+                        </p>
+
                       </div>
-                      <hr />
-                      <div className="d-flex flex-column flex-lg-row gap-3">
-                        <div className="">
-                          <span className="badge bg-green rounded-0">
-                            4<i className="bi bi-star-fill ms-1" />
-                          </span>
-                        </div>
-                        <div className="flex-grow-1">
-                          <p className="mb-2">
-                            This is some content from a media component. You can
-                            replace this with any content.
-                          </p>
-                          <div className="review-img">
-                            <img
-                              src="assets/images/featured-products/02.webp"
-                              alt=""
-                              width={70}
-                            />
-                          </div>
-                          <div className="d-flex flex-column flex-sm-row gap-3 mt-3">
-                            <div className="hstack flex-grow-1 gap-3">
-                              <p className="mb-0">Jhon Deo</p>
-                              <div className="vr" />
-                              <div className="date-posted">15 June 2020</div>
-                            </div>
-                            <div className="hstack">
-                              <div className="">
-                                <i className="bi bi-hand-thumbs-up me-2" />
-                                58
+
+                    ) : (
+
+                      <div className="reviews-wrapper">
+
+                        {reviews.map((item) => (
+
+                          <React.Fragment key={item._id}>
+
+                            <div className="d-flex flex-column flex-lg-row gap-3">
+
+                              {/* Rating */}
+
+                              <div>
+
+                                <span
+                                  className={`badge rounded-0 ${item.rating >= 4
+                                    ? "bg-green"
+                                    : item.rating === 3
+                                      ? "bg-warning text-dark"
+                                      : "bg-danger"
+                                    }`}
+                                >
+
+                                  {item.rating}
+
+                                  <i className="bi bi-star-fill ms-1" />
+
+                                </span>
+
                               </div>
-                              <div className="mx-3" />
-                              <div className="">
-                                <i className="bi bi-hand-thumbs-down me-2" />
-                                34
+
+
+                              {/* Review */}
+
+                              <div className="flex-grow-1">
+
+                                <p className="mb-2">
+                                  {item.review}
+                                </p>
+
+
+                                <div className="d-flex flex-column flex-sm-row gap-3 mt-3">
+
+                                  <div className="hstack flex-grow-1 gap-3">
+
+                                    <p className="mb-0">
+
+                                      {item.user?.name ||
+                                        "Verified Customer"}
+
+                                    </p>
+
+                                    <div className="vr" />
+
+                                    <div className="date-posted">
+
+                                      {new Date(
+                                        item.createdAt
+                                      ).toLocaleDateString("en-IN", {
+                                        day: "2-digit",
+                                        month: "short",
+                                        year: "numeric"
+                                      })}
+
+                                    </div>
+
+                                  </div>
+
+                                </div>
+
                               </div>
+
                             </div>
+
+                            <hr />
+
+                          </React.Fragment>
+
+                        ))}
+
+
+                        {reviews.length >= 5 && (
+
+                          <div className="text-center">
+
+                            <button
+                              type="button"
+                              className="btn btn-ecomm btn-outline-dark"
+                            >
+
+                              View All Reviews
+
+                              <i className="bi bi-arrow-right ms-2" />
+
+                            </button>
+
                           </div>
-                        </div>
+
+                        )}
+
                       </div>
-                      <hr />
-                      <div className="d-flex flex-column flex-lg-row gap-3">
-                        <div className="">
-                          <span className="badge bg-warning rounded-0 text-dark">
-                            3<i className="bi bi-star-fill ms-1" />
-                          </span>
-                        </div>
-                        <div className="flex-grow-1">
-                          <p className="mb-2">
-                            This is some content from a media component. You can
-                            replace this with any content and adjust it as needed.
-                          </p>
-                          <div className="review-img">
-                            <img
-                              src="assets/images/featured-products/04.webp"
-                              alt=""
-                              width={70}
-                            />
-                          </div>
-                          <div className="d-flex flex-column flex-sm-row gap-3 mt-3">
-                            <div className="hstack flex-grow-1 gap-3">
-                              <p className="mb-0">Jhon Deo</p>
-                              <div className="vr" />
-                              <div className="date-posted">22 June 2022</div>
-                            </div>
-                            <div className="hstack">
-                              <div className="">
-                                <i className="bi bi-hand-thumbs-up me-2" />
-                                98
-                              </div>
-                              <div className="mx-3" />
-                              <div className="">
-                                <i className="bi bi-hand-thumbs-down me-2" />
-                                41
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <hr />
-                      <div className="d-flex flex-column flex-lg-row gap-3">
-                        <div className="">
-                          <span className="badge bg-danger rounded-0">
-                            2<i className="bi bi-star-fill ms-1" />
-                          </span>
-                        </div>
-                        <div className="flex-grow-1">
-                          <p className="mb-2">
-                            You can replace this with any content and adjust it as
-                            needed. Some quick example text to build on the card
-                            title and make.
-                          </p>
-                          <div className="review-img">
-                            <img
-                              src="assets/images/featured-products/01.webp"
-                              alt=""
-                              width={70}
-                            />
-                          </div>
-                          <div className="d-flex flex-column flex-sm-row gap-3 mt-3">
-                            <div className="hstack flex-grow-1 gap-3">
-                              <p className="mb-0">Jhon Deo</p>
-                              <div className="vr" />
-                              <div className="date-posted">22 June 2022</div>
-                            </div>
-                            <div className="hstack">
-                              <div className="">
-                                <i className="bi bi-hand-thumbs-up me-2" />
-                                26
-                              </div>
-                              <div className="mx-3" />
-                              <div className="">
-                                <i className="bi bi-hand-thumbs-down me-2" />
-                                89
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <hr />
-                      <div className="text-center">
-                        <a
-                          href="javascript:;"
-                          className="btn btn-ecomm btn-outline-dark"
-                        >
-                          View All Reviws
-                          <i className="bi bi-arrow-right ms-2" />
-                        </a>
-                      </div>
-                    </div>
+
+                    )}
+
                   </div>
                 </div>
               </div>

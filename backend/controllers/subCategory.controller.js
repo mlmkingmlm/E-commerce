@@ -29,12 +29,20 @@ export const createSubCategory = async (req, res) => {
 
 export const getSubCategory = async (req, res) => {
     try {
-        const data = await subCategoryModel.find();
+        const data = await subCategoryModel.find()
+            .populate({
+                path: "mainCategory_id",
+                match: { active: true }
+            });
+
+        const filteredData = data.filter(
+            item => item.mainCategory_id !== null
+        );
 
         res.status(200).json({
             success: true,
-            resultObj: data
-        })
+            resultObj: filteredData
+        });
     }
     catch (error) {
         res.status(500).json({
@@ -42,7 +50,7 @@ export const getSubCategory = async (req, res) => {
             message: error.message
         });
     }
-}
+};
 
 import cloudinary from "../config/cloudinary.js";
 
@@ -56,7 +64,7 @@ export const updateSubCategory = async (req, res) => {
         let updateData = {
             name: req.body.name,
             active: req.body.active,
-            mainCategory_id:req.body.mainCategoryId
+            mainCategory_id: req.body.mainCategoryId
         };
 
         // ✅ Step 2: if new image uploaded

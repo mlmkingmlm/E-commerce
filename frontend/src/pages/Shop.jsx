@@ -6,10 +6,12 @@ import { getMaincategory } from "../Redux/ActionCreators/MaincategoryActionCreat
 import { getSubcategory } from "../Redux/ActionCreators/SubcategoryActionCreator"
 import { getBrand } from "../Redux/ActionCreators/BrandActionCreator"
 import ProductCard from "../component/ProductCard"
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
+import QuickView from '../component/QuickView';
 
 function Shop() {
   let { type, value } = useParams()
+  const [invalidCategory, setInvalidCategory] = useState(false);
   let { data: ProductStateData } = useSelector(state => state.ProductStateData);
   let { data: MaincategoryStateData } = useSelector(state => state.MaincategoryStateData);
   let { data: SubcategoryStateData } = useSelector(state => state.SubcategoryStateData);
@@ -26,6 +28,8 @@ function Shop() {
     },
     dropdownselect: "1"
   });
+
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   let dispatch = useDispatch();
   let colors = ["red", "green", "blue", "yellow", "black", "pink", "orange", "brown", "ten"]
@@ -66,7 +70,7 @@ function Shop() {
     })
   }
 
-  const filteredProducts = ProductStateData.filter(p => {
+  const filteredProducts = ProductStateData.filter((x)=>x.stockQuantity >0).filter(p => {
     return (
       p.active &&
       (filters.main.length === 0 || filters.main.includes(p.maincategory)) &&
@@ -88,27 +92,69 @@ function Shop() {
   let sortedProducts = [...filteredProducts].sort(sortMethods[filters.dropdownselect]);
 
   useEffect(() => {
-    if (type && value) {
-      let newFilters = {
-        main: [],
-        sub: [],
-        brand: [],
-        color: [],
-        size: [],
-        price: {
-          min: 0,
-          max: 100000
-        },
-        dropdownselect: "1"
-      };
+    if (!type || !value) {
+      setInvalidCategory(false);
+      return;
+    }
 
-      if (type === "brand") newFilters.brand = [value];
-      if (type === "subcategory") newFilters.sub = [value];
-      if (type === "maincategory") newFilters.main = [value];
+    let isValid = false;
+    let newFilters = {
+      main: [],
+      sub: [],
+      brand: [],
+      color: [],
+      size: [],
+      price: {
+        min: 0,
+        max: 100000
+      },
+      dropdownselect: "1"
+    };
 
+    const searchValue = decodeURIComponent(value).trim().toLowerCase();
+
+    if (type === "brand") {
+      isValid = BrandStateData.some(
+        item => item.name?.toLowerCase() === searchValue
+      );
+
+      if (isValid) newFilters.brand = [value];
+    }
+
+    else if (type === "subcategory") {
+      isValid = SubcategoryStateData.some(
+        item => item.name?.toLowerCase() === searchValue
+      );
+
+      if (isValid) newFilters.sub = [value];
+    }
+
+    else if (type === "maincategory") {
+      isValid = MaincategoryStateData.some(
+        item => item.name?.toLowerCase() === searchValue
+      );
+
+      if (isValid) newFilters.main = [value];
+    }
+
+    else {
+      setInvalidCategory(true);
+      return;
+    }
+
+    setInvalidCategory(!isValid);
+
+    if (isValid) {
       setFilters(newFilters);
     }
-  }, [type, value]);
+
+  }, [
+    type,
+    value,
+    BrandStateData,
+    SubcategoryStateData,
+    MaincategoryStateData
+  ]);
 
   useEffect(() => {
     (() => {
@@ -122,10 +168,10 @@ function Shop() {
     <>
       {/*start page content*/}
       <div className="page-content">
-        <Breadcrup title="Shop-Item" />
         {/*start product grid*/}
         <section className="py-4">
           <h5 className="mb-0 fw-bold d-none">Product Grid</h5>
+          <QuickView product={selectedProduct} />
           <div className="container-fluid">
             <div
               className="btn btn-dark btn-ecomm d-xl-none position-fixed top-50 start-0 translate-middle-y"
@@ -168,20 +214,22 @@ function Shop() {
                           <div className="card-body">
                             <h6 className="p-1 fw-bold bg-light">MainCategories</h6>
                             <div className="categories">
-                              <div className="categories-wrapper height-1 p-1">
+                              <div className="categories-wrapper p-1">
                                 {
                                   MaincategoryStateData.map(item => {
-                                    return <div key={item.id} className="form-check">
+                                    return <div key={item._id} className="form-check">
                                       <input
                                         className="form-check-input"
                                         type="checkbox"
                                         checked={filters.main.includes(item.name)}
                                         name={item.name}
                                         onChange={(e) => getData(e, "main")}
+                                        id={item._id}
                                       />
                                       <label
                                         className="form-check-label"
-                                        htmlFor="chekCate1"
+                                        htmlFor={item._id}
+
                                       >
                                         <span>{item.name}</span>
                                         <span className="product-number">(1548)</span>
@@ -195,7 +243,7 @@ function Shop() {
                               <div className="categories">
                                 <div className="categories-wrapper height-1 p-1">
                                   {
-                                    SubcategoryStateData.map(item => {
+                                    (SubcategoryStateData || []).map(item => {
                                       return <div key={item.id} className="form-check">
                                         <input
                                           className="form-check-input"
@@ -203,10 +251,11 @@ function Shop() {
                                           checked={filters.sub.includes(item.name)}
                                           name={item.name}
                                           onChange={(e) => getData(e, "sub")}
+                                          id={item._id}
                                         />
                                         <label
                                           className="form-check-label"
-                                          htmlFor="chekCate1"
+                                          htmlFor={item._id}
                                         >
                                           <span>{item.name}</span>
                                           <span className="product-number">(1548)</span>
@@ -221,18 +270,20 @@ function Shop() {
                                   <div className="brands-wrapper height-1 p-1">
                                     {
                                       BrandStateData.map(item => {
-                                        return <div key={item.id} className="form-check">
+                                        return <div key={item._id} className="form-check">
                                           <input
                                             className="form-check-input"
                                             type="checkbox"
                                             checked={filters.brand.includes(item.name)}
-                                            id="chekBrand1"
+                                            id={item._id}
+
                                             name={item.name}
                                             onChange={(e) => getData(e, "brand")}
                                           />
                                           <label
                                             className="form-check-label"
-                                            htmlFor="chekBrand1"
+                                            htmlFor={item._id}
+
                                           >
                                             <span>{item.name}</span>
                                             <span className="product-number">(1548)</span>
@@ -281,13 +332,13 @@ function Shop() {
                                             className="form-check-input"
                                             type="checkbox"
                                             defaultValue=""
-                                            id="chekColor1"
+                                            id={item}
                                             name={item}
                                             onChange={(e) => getData(e, "color")}
                                           />
                                           <label
                                             className="form-check-label"
-                                            htmlFor="chekColor1"
+                                            htmlFor={item}
                                           >
                                             <i className={`bi bi-circle-fill me-1`} style={{ color: item.toLowerCase() }} />
                                             <span>{item}</span>
@@ -310,13 +361,13 @@ function Shop() {
                                             className="form-check-input"
                                             type="checkbox"
                                             defaultValue=""
-                                            id="chekColor1"
+                                            id={item}
                                             name={item}
                                             onChange={(e) => getData(e, "size")}
                                           />
                                           <label
                                             className="form-check-label"
-                                            htmlFor="chekColor1"
+                                            htmlFor={item}
                                           >
                                             <span>{item}</span>
                                           </label>
@@ -340,32 +391,7 @@ function Shop() {
                   <div className="card rounded-0">
                     <div className="card-body p-2">
                       <div className="d-flex align-items-center justify-content-between bg-light p-2">
-                        <div className="product-count">{sortedProducts.length} Products Found</div>
-                        <div className="view-type hstack gap-2 d-none d-xl-flex">
-                          <p className="mb-0">Grid</p>
-                          <div>
-                            <a
-                              href="shop-grid.html"
-                              className="grid-type-3 d-flex gap-1"
-                            >
-                              <span />
-                              <span />
-                              <span />
-                            </a>
-                          </div>
-                          <div>
-                            <a
-                              href="shop-grid-type-5.html"
-                              className="grid-type-3 d-flex gap-1 active"
-                            >
-                              <span />
-                              <span />
-                              <span />
-                              <span />
-                              <span />
-                            </a>
-                          </div>
-                        </div>
+                        <div className="product-count">{invalidCategory ? 0 : sortedProducts.length} Products Found</div>
                         <form>
                           <div className="input-group">
                             <span className="input-group-text bg-transparent rounded-0 border-0">
@@ -383,24 +409,64 @@ function Shop() {
                     </div>
                   </div>
                   <div className="product-grid mt-4">
-                    <div className="row row-cols-1 row-cols-md-2 row-cols-lg-5 g-4">
-                      {/* {
-                        selectedCategory.length <= 0
-                          ? <ProductCard products={ProductStateData} />
-                          : <ProductCard
-                            products={ProductStateData.filter(x =>
-                              x.active && selectedCategory.some(item =>
-                                x.maincategory === item ||
-                                x.subcategory === item ||
-                                x.brand === item ||
-                                x.color === item   // ✅ color filter added
-                              )
-                            )}
-                          />
-                      } */}
+                    <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
 
                       {
-                        filteredProducts.length <= 0 ? <p className='text-center align-items-center m-auto mt-3'>No Product Found</p> : <ProductCard products={sortedProducts} />
+                        invalidCategory ? (
+
+                          <div className="col-12 text-center py-5 w-100">
+                            <i className="bi bi-search display-4 text-muted"></i>
+
+                            <h4 className="mt-3">
+                              {value} Not Found
+                            </h4>
+
+                            <p className="text-muted">
+                              Sorry, the requested {type} "{value}" is not available.
+                            </p>
+
+                            <Link to="/shop" className="btn btn-dark rounded-0">
+                              Explore All Products
+                            </Link>
+                          </div>
+
+                        ) : filteredProducts.length === 0 ? (
+
+                          <div className="col-12 text-center py-5 w-100">
+                            <i className="bi bi-box-seam display-4 text-muted"></i>
+
+                            <h4 className="mt-3">
+                              No Products Found
+                            </h4>
+
+                            <p className="text-muted">
+                              No products are currently available in this category.
+                            </p>
+
+                            <button onClick={()=>setFilters({
+                              main: [],
+                              sub: [],
+                              brand: [],
+                              color: [],
+                              size: [],
+                              price: {
+                                min: 0,
+                                max: 100000
+                              },
+                              dropdownselect: "1"
+                            })} className="btn btn-dark rounded-0">
+                              Explore All Products
+                            </button>
+                          </div>
+
+                        ) : (
+
+                          <ProductCard
+                            products={sortedProducts}
+                            setSelectedProduct={setSelectedProduct}
+                          />
+
+                        )
                       }
                     </div>
                     {/*end row*/}

@@ -28,12 +28,25 @@ export const createMainCategory = async (req, res) => {
 
 export const getMainCategory = async (req, res) => {
     try {
-        const data = await mainCategoryModel.find();
+        console.log(req.user)
+        if (req.user.role === "admin") {
+            const data = await mainCategoryModel.find();
 
-        res.status(200).json({
-            success: true,
-            resultObj: data
-        })
+            res.status(200).json({
+                success: true,
+                resultObj: data
+            })
+        }
+        else{
+            const data = await mainCategoryModel.find({
+                active:true
+            });
+
+            res.status(200).json({
+                success: true,
+                resultObj: data
+            })
+        }
     }
     catch (error) {
         res.status(500).json({

@@ -54,10 +54,30 @@ function AdminUsers() {
             selector: row => row._id
         },
         {
-            name: 'Active',
-            selector: row => row.isActive,
+            name: 'Status',
+            cell: (row) => (
+                <span
+                    className={`badge ${row.role === "admin"
+                            ? "bg-primary"
+                            : row.isActive
+                                ? "bg-success"
+                                : "bg-danger"
+                        }`}
+                >
+                    {
+                        row.role === "admin"
+                            ? "Admin"
+                            : row.isActive
+                                ? "Active"
+                                : "Inactive"
+                    }
+                </span>
+            ),
+            center: true
         },
     ]
+
+    console.log(filteredData);
 
     return (
         <>

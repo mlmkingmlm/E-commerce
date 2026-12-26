@@ -15,7 +15,7 @@ function Footer() {
   return (
     <>
       {/* Newsletter */}
-      <NewsLetter />
+      {/* <NewsLetter /> */}
 
       {/* Start footer */}
       <section className="footer-section bg-section-2 section-padding bg-dark">

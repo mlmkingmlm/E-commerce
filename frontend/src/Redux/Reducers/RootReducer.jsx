@@ -12,6 +12,8 @@ import { checkoutReducer } from "./CheckoutReducer";
 import { testimonialReducer } from "./TestimonialReducer";
 import { userReducer } from "./UsersReducer";
 import { addressReducer } from "./AddressReducer";
+import { orderStatusReducer } from "./OrdersStatusReducer";
+import { reviewReducer } from "./ReviewReducer";
 
 export default combineReducers({
     MaincategoryStateData: maincategoryReducer,
@@ -26,6 +28,8 @@ export default combineReducers({
     AddressStateData: addressReducer,
     WishlistStateData: wishlistReducer,
     CheckoutStateData: checkoutReducer,
+    OrderStatusStateData: orderStatusReducer,
+    ReviewStateData : reviewReducer,
     TestimonialStateData: testimonialReducer
 }
 )

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Autoplay, EffectFade } from "swiper/modules";
 
@@ -19,6 +19,7 @@ import { getSubcategory } from "../Redux/ActionCreators/SubcategoryActionCreator
 import { useDispatch, useSelector } from 'react-redux'
 import { useEffect } from 'react'
 import CategorySlider from '../component/CategorySlider'
+import QuickView from '../component/QuickView';
 // import { BrowserRouter, Route, Router } from 'react-router-dom'
 
 
@@ -26,6 +27,8 @@ function Home() {
   let { data: MaincategoryStateData } = useSelector(state => state.MaincategoryStateData)
   let { data: SubcategoryStateData } = useSelector(state => state.SubcategoryStateData)
   let { data: ProductStateData } = useSelector(state => state.ProductStateData)
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
 
   let dispatch = useDispatch()
   useEffect(() => {
@@ -51,7 +54,7 @@ function Home() {
       desc: "premium fashion with up to 60% OFF.",
       img: "assets/images/women-image.png",
       bg: "linear-gradient(135deg,#111827,#2563eb)",
-      link: "/shop/women"
+      link: "/shop/subcategory/Female"
     },
 
     {
@@ -60,7 +63,7 @@ function Home() {
       desc: "Exclusive styles for modern men.",
       img: "assets/images/men-hero-image.png",
       bg: "linear-gradient(135deg,#111827,#dc2626)",
-      link: "/shop/men"
+      link: "/shop/subcategory/Male"
     },
 
     {
@@ -69,7 +72,7 @@ function Home() {
       desc: "Premium fashion for kids.",
       img: "assets/images/sliders/s_3.webp",
       bg: "linear-gradient(135deg,#312e81,#7c3aed)",
-      link: "/shop/kids"
+      link: "/shop/subcategory/Kids"
     },
 
     {
@@ -78,7 +81,7 @@ function Home() {
       desc: "Latest gadgets at amazing prices.",
       img: "assets/images/sliders/s_4.webp",
       bg: "linear-gradient(135deg,#111827,#f59e0b)",
-      link: "/shop/electronics"
+      link: "/shop/maincategory/Electronics"
     },
 
     {
@@ -87,7 +90,7 @@ function Home() {
       desc: "Modern furniture for every home.",
       img: "assets/images/sliders/s_5.webp",
       bg: "linear-gradient(135deg,#14532d,#22c55e)",
-      link: "/shop/furniture"
+      link: "/shop/maincategory/furniture"
     }
   ];
   return (
@@ -166,12 +169,13 @@ function Home() {
         {/*end carousel*/}
         {
           (MaincategoryStateData || []).filter(x => x.active).map(item => {
-            return <FeaturedProduct key={item.id} title={item.name} data={(ProductStateData || []).filter(x => x.maincategory === item.name)} />
+            return <FeaturedProduct key={item.id} title={item.name} data={(ProductStateData || []).filter(x => x.maincategory === item.name & x.stockQuantity > 0)} setSelectedProduct={setSelectedProduct} />
           })
         }
-        <LatestProduct category={(MaincategoryStateData || []).filter(x => x.active)} data={(ProductStateData || []).filter(x => x.active)} />
+        <LatestProduct category={(MaincategoryStateData || []).filter(x => x.active)} data={(ProductStateData || []).filter(x => x.active & x.stockQuantity > 0)} setSelectedProduct={setSelectedProduct} />
 
         <Offer />
+        <QuickView product={selectedProduct} />
 
         {
           ProductStateData && ProductStateData.length > 0 ? (<SpecialProducts data={ProductStateData[ProductStateData.length - 1]} />) : (<p className="text-center">Loading...</p>)

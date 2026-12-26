@@ -11,7 +11,6 @@ import Profile from './pages/Profile'
 import Wishlist from './pages/Wishlist'
 import Login from './pages/Login';
 import Signup from './pages/Signup';
-import ForgetPassword from './pages/ForgetPassword'
 import Updateprofile from './pages/Updateprofile'
 import Address from './pages/Address'
 import Contact from './pages/Contact'
@@ -44,10 +43,16 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ProtuctedRoutes from './pages/ProtuctedRoutes'
 import AdminUsers from './pages/Admin/AdminUsers/AdminUsersHome'
+import TrackOrder from './pages/TrackOrder'
+import TotalOrders from './pages/Admin/AdminOrders/TotalOrders'
+import ScrollToTop from './component/ScrollToTop'
+import ResetPassword from './pages/ResetPassword'
+import ForgotPassword from './pages/ForgotPassword'
 
 function App() {
     return (
         <BrowserRouter>
+            <ScrollToTop />
             <Navbar />
             <ToastContainer position="top-right" autoClose={2000} />
             <Routes>
@@ -86,6 +91,7 @@ function App() {
                     <Route path='/admin/product/update/:id' element={<AdminUpdateProduct />} />
 
                     <Route path="/admin/users" element={<AdminUsers />} />
+                    <Route path='/admin/orders' element={<TotalOrders />}></Route>
 
                     <Route path='/admin/setting' element={<AdminSettingPage />} />
                 </Route>
@@ -98,14 +104,16 @@ function App() {
                     <Route path='/profile' element={<Profile />} />
                     <Route path='/update-profile' element={<Updateprofile />} />
                     <Route path='/wishlist' element={<Wishlist />} />
+                    <Route path='/cart' element={<Cart />}></Route>
                     <Route path='/address' element={<Address />} />
                     <Route path='/checkout' element={<CheckoutPage />} />
                     <Route path='/order-confirmation' element={<OrderConfirmationPage />} />
+                    <Route path='/track-order/:id' element={<TrackOrder />} />
                 </Route>
                 <Route path='/login' element={<Login />} />
                 <Route path='/signup' element={<Signup />} />
-                <Route path='/forget-password' element={<ForgetPassword />} />
-                <Route path='/cart' element={<Cart />} />
+                <Route path='/forgot-password' element={<ForgotPassword />} />
+                <Route path='/reset-password' element={<ResetPassword />}></Route>
                 <Route path='product/:id' element={<Productdetails />} />
 
                 <Route path='/order-confirmation' element={<> <OrderConfirmationPage /> </>} />

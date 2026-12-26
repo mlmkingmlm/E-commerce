@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Breadcrup from '../component/Breadcrup'
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from "react-toastify";
@@ -9,6 +9,8 @@ function Login() {
     email: "",
     password: "",
   });
+  const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   let [errorMessage, setErrorMessage] = useState("")
 
@@ -54,6 +56,12 @@ function Login() {
         // ✅ success case
         toast.success("Login successful");
 
+        if (rememberMe) {
+          localStorage.setItem("rememberedEmail", user.email);
+        } else {
+          localStorage.removeItem("rememberedEmail");
+        }
+
         // ✅ save token + user
         localStorage.setItem("token", data.token);
         localStorage.setItem("userid", data.user._id);
@@ -72,6 +80,17 @@ function Login() {
       }
     }
   }
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("rememberedEmail");
+
+    if (savedEmail) {
+      setUser({
+        email: savedEmail,
+        password: ""
+      })
+      setRememberMe(true);
+    }
+  }, []);
   return (
     <>
       {/*start page content*/}
@@ -99,21 +118,63 @@ function Login() {
                             className="form-control rounded-0"
                             id="exampleName"
                             name='email'
-                            onChange={getdata}
+                            onChange={(e) => {
+                              getdata(e);
+                              setErrorMessage("")
+                            }}
                           />
                         </div>
                         <div className="col-12">
                           <label htmlFor="examplePassword" className="form-label">
                             Password
                           </label>
-                          <input
-                            type="text"
-                            className="form-control rounded-0"
-                            id="examplePassword"
-                            name='password'
-                            onChange={getdata}
-                          />
+                          <div className="input-group">
+
+                            <input
+                              type={showPassword ? "text" : "password"}
+                              className="form-control rounded-0 border-end-0"
+                              id="examplePassword"
+                              name="password"
+                              onChange={(e) => {
+                                getdata(e)
+                                setErrorMessage("");
+                              }}
+                            />
+
+                            <button
+                              type="button"
+                              className="input-group-text border-start-0 rounded-0 bg-white"
+                              onClick={() => setShowPassword(!showPassword)}
+                            >
+                              <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
+                            </button>
+
+                          </div>
                         </div>
+                        {/* <div className="col-12"> */}
+                        <div className="col-6 d-flex gap-2">
+                          <input
+                            type='checkbox'
+                            className="form-check-input p-0"
+                            id="rememberme"
+                            name='rememberMe'
+                            checked={rememberMe}
+                            onChange={(e) => setRememberMe(e.target.checked)}
+                          />
+                          <label htmlFor="rememberme" className="form-check-label">
+                            Remember Me
+                          </label>
+                        </div>
+                        <div className="col-6 d-flex flex-row-reverse">
+                          <Link
+                            to="/forgot-password"
+                            className="text-danger text-decoration-none fs-6"
+                          >
+                            Forgot Password?
+                          </Link>
+
+                        </div>
+                        {/* </div> */}
                         <div className="col-12">
                           <hr className="my-0" />
                         </div>
